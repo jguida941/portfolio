@@ -16,9 +16,11 @@
     const address = (name) => new URL(host.dataset[name], document.baseURI).href;
     const preference = () => host.querySelector("[data-live-rest] input:checked")?.value || "";
     stage.style.minWidth = minimum + "px";
+    const loading = () => host.dataset.liveState === "loading";
     let pending,
       report = "",
-      failed = false;
+      failed = false,
+      importFailures = 0;
 
     function show(state) {
       const running = state === "running",
@@ -37,9 +39,15 @@
 
     async function load() {
       const runtime = address("liveRuntime");
-      const { loadPyodide } = await import(runtime + "pyodide.mjs");
+      // Browsers may remember a rejected module. Only a failed import needs
+      // a fresh URL on the next explicit Start. Never retry in the background.
+      const retry = importFailures ? "?retry=" + importFailures : "";
+      const { loadPyodide } = await import(runtime + "pyodide.mjs" + retry).catch((error) => {
+        importFailures++;
+        throw error;
+      });
       const python = await loadPyodide({ indexURL: runtime, stdout() {}, stderr() {} });
-      progress.textContent = host.dataset.liveUnpacking;
+      if (loading()) progress.textContent = host.dataset.liveUnpacking;
       const [archive, launcher] = await Promise.all(
         [address("liveArchive"), address("liveLauncher")].map(async (url) => {
           const response = await fetch(url);
@@ -61,7 +69,7 @@
           if (!progress.textContent) progress.textContent = host.dataset.liveLoading;
           pending ??= load();
           const { python, source } = await pending;
-          if (host.dataset.liveState !== "loading") return;
+          if (!loading()) return;
           progress.textContent = host.dataset.livePreparing;
           python._module.qtContainerElements = [stage];
           python.globals.set("panel_input", host.dataset.liveInput);
@@ -78,6 +86,10 @@
         python.runPython("panel_open(panel_choice)");
         show("running");
       } catch {
+        // The transfer is shared while pending. A rejection cannot be reused,
+        // and only a visitor still waiting for it should see a failure.
+        pending = null;
+        if (!loading()) return;
         failed = true;
         const restore = document.activeElement === back;
         show("failed");
@@ -102,6 +114,10 @@
         python.globals.set("panel_command", button.dataset.liveCommand);
         python.runPython("panel_invoke(panel_command)");
       });
+    });
+    host.closest('[role="tabpanel"], .route-section')?.addEventListener("panelhide", () => {
+      if (loading()) close();
+      else if (host.dataset.liveState === "running") host.liveApp.python.runPython("panel_pause()");
     });
     start.addEventListener("click", open);
     back.addEventListener("click", () => {

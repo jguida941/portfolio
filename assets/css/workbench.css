@@ -14,7 +14,7 @@
   justify-content: space-between;
   padding: 36px 0 26px;
 }
-.wb-intro h1 {
+.wb-intro h2 {
   font-size: clamp(2.25rem, 4vw, 3.25rem);
   letter-spacing: -0.045em;
 }
@@ -51,12 +51,7 @@
 .wb-intro a {
   color: var(--ink);
 }
-#milestone {
-  border: 0;
-}
-.review-projects {
-  margin-top: 24px;
-}
+
 .wb {
   --edge: #303238;
   --canvas: #101114;
@@ -181,9 +176,6 @@
 }
 .wb-sidebar [aria-current] .wb-icon {
   color: var(--blue);
-}
-.wb-sidebar a[download] {
-  margin-top: auto;
 }
 .wb-main {
   padding: var(--pad);
@@ -619,7 +611,7 @@ html:has(.wb-dialog[open]) {
   .wb-intro {
     padding-block: 22px;
   }
-  .wb-intro h1 {
+  .wb-intro h2 {
     font-size: 2.75rem;
   }
   .wb-intro p {

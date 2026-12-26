@@ -1,5 +1,4 @@
-/* Selected homepage A. Shared theme, controls, image viewer and source content.
-   Rules are scoped to Home; the separate mobile presentation remains deferred. */
+/* Professional Home. Shared theme, controls, image viewer and source content. */
 .homepage {
   line-height: 1.55;
 }
@@ -133,10 +132,10 @@
   background: #2b2e36;
 }
 .route-choice input:checked + label {
-  background: #233e5e;
-  color: #b1d6ff;
+  background: var(--choice-selected);
+  color: var(--choice-ink);
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px #3b628d;
+  box-shadow: inset 0 0 0 1px var(--choice-edge);
 }
 .route-choice input:focus-visible + label {
   outline: 2px solid #81bbff;
@@ -246,82 +245,7 @@
   }
 }
 
-/* The essential explanation is visible; the full academic draft opens in place. */
-.homepage .assessment.section {
-  border-block: 1px solid var(--hairline);
-  padding: 36px 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 40px;
-}
-.homepage .assurance-links {
-  margin-top: 8px;
-  font-size: 1rem;
-}
-.homepage .assessment > div > h2 {
-  font-size: 1.6875rem;
-}
-.homepage .assurance-statement {
-  font-size: 1.125rem;
-  max-width: var(--measure);
-}
-.homepage .assessment .reader {
-  border: 0;
-  margin: 18px 0 0;
-}
-.homepage .assessment summary {
-  font-size: 0.9375rem;
-  min-height: 44px;
-  font-weight: 500;
-  padding: 0;
-  width: fit-content;
-}
-.homepage .assessment summary::after {
-  display: none;
-}
-.homepage .assessment summary::before {
-  content: "+";
-  color: var(--ink-dim);
-  font-size: 1.25rem;
-  width: 16px;
-  flex: none;
-}
-.homepage .assessment details[open] > summary::before {
-  content: "−";
-}
-.homepage .assessment summary span {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--ink-dim);
-}
-.homepage .assessment-text {
-  padding: 20px 0;
-}
-.homepage .assessment-text h2 {
-  font-size: 1.6875rem;
-  margin: 14px 0;
-}
-.homepage .assessment-text h3 {
-  margin: clamp(2rem, 4vw, 2.5rem) 0 0;
-  line-height: 1.25;
-}
-.homepage .assessment-text p,
-.homepage .assessment-text .lede {
-  font-size: 1.0625rem;
-  line-height: 1.62;
-  margin: 14px 0 0;
-}
-.homepage .assessment-text p + p {
-  margin-top: 1.25rem;
-}
-.homepage .assessment-text .notice {
-  border-top: 0;
-  border-left: 2px solid var(--hairline);
-  padding: 16px 20px;
-  margin: 22px 0 0;
-}
-
-.homepage main > .section:not(.assessment) {
+.homepage main > .section {
   padding: clamp(42px, 5vw, 68px) 0 20px;
   border: 0;
 }
@@ -702,26 +626,6 @@
 .homepage .more-work h3 span {
   color: #91c6ff;
 }
-.homepage #academic {
-  margin: 52px 0 36px;
-  border-top: 1px solid var(--hairline);
-}
-.homepage .reviewer-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px;
-}
-.homepage .reviewer-grid a {
-  font-weight: 550;
-  font-size: 1.0625rem;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-.homepage .reviewer-grid p {
-  font-size: 0.9375rem;
-  margin-top: 4px;
-}
 .homepage .visually-hidden {
   position: absolute;
   width: 1px;
@@ -755,12 +659,6 @@
     min-height: 0;
   }
 }
-@media (max-width: 930px) {
-  .homepage .actions a:last-child {
-    display: none;
-  } /* GitHub also remains in the footer. */
-}
-/* Basic reading fallback only; this is not the planned separate mobile mode. */
 @media (max-width: 990px) {
   .homepage .case-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
@@ -784,11 +682,9 @@
     width: calc(100% - 2 * var(--gutter));
   }
   .homepage .hero,
-  .homepage .assessment.section,
   .homepage .perspective-panel,
   .homepage .case-grid,
-  .homepage .more-work,
-  .homepage .reviewer-grid {
+  .homepage .more-work {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
@@ -801,9 +697,6 @@
   .homepage .section-title {
     flex-wrap: wrap;
   }
-  .homepage .assessment summary {
-    flex-wrap: wrap;
-  }
   .homepage .input-row,
   .homepage .mini-footer,
   .homepage .secondary-demo {
@@ -811,5 +704,292 @@
   }
   .homepage .input-row .button {
     width: 100%;
+  }
+}
+
+/* One recorded operation, with the same mode control and evidence as the full trace. */
+.featured-trace {
+  background: #111318;
+  border: 1px solid #363d48;
+  border-radius: var(--radius-panel);
+  padding: clamp(18px, 2.4vw, 32px);
+}
+.featured-trace .feature-label {
+  font-size: 0.9375rem;
+  color: #9bcbff;
+  font-weight: 590;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.feature-label span {
+  font-size: 0.875rem;
+  color: #b4b8c4;
+  font-weight: 400;
+}
+.homepage .featured-trace h2 {
+  margin: 20px 0;
+  font-size: clamp(1.5rem, 2.15vw, 1.88rem);
+  max-width: 24ch;
+  text-wrap: balance;
+}
+.featured-trace .vd-switch:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #252932;
+}
+.featured-trace button {
+  font: inherit;
+  font-weight: 520;
+  font-size: 1rem;
+  color: #c3c8d4;
+  border: 1px solid transparent;
+  min-height: 44px;
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+}
+.featured-trace button:hover {
+  color: white;
+}
+.featured-trace button[aria-pressed="true"] {
+  background: var(--choice-selected);
+  border-color: var(--choice-edge);
+  color: var(--choice-ink);
+}
+/* Only the mode switch assigns state to a panel. Without it both results are readable. */
+.feature-output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.feature-output > [data-vd-panel] {
+  display: grid;
+  align-content: start;
+  margin-top: 17px;
+}
+.feature-output > [data-vd-panel][aria-hidden] {
+  grid-area: 1/1;
+}
+.feature-output > [data-vd-panel][aria-hidden="true"] {
+  visibility: hidden;
+}
+.feature-output > [data-vd-panel] + [data-vd-panel]:not([aria-hidden]) {
+  border-top: 1px solid #363d48;
+  padding-top: 18px;
+}
+.feature-output .prompt-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px 10px;
+  border-radius: 8px;
+  background: #050609;
+  padding: 12px 16px;
+}
+.prompt-line > span:first-child {
+  font:
+    1.125rem ui-monospace,
+    monospace;
+  color: #f4f6fa;
+}
+.prompt-line > span:first-child span {
+  color: #82c1ff;
+}
+.prompt-line > span:last-child {
+  font-size: 0.875rem;
+  color: #b8c3d6;
+}
+.feature-output p {
+  font-size: 1rem;
+}
+.feature-output a {
+  width: fit-content;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: #99caff;
+  text-decoration: none;
+  font-size: 1rem;
+}
+.feature-output a:hover {
+  text-decoration: underline;
+}
+/* Both introductory examples stay in the document. The Qt surface keeps
+   its dimensions while the selected panel controls input and visibility. */
+.showcase {
+  min-width: 0;
+}
+.showcase-tabs {
+  display: flex;
+  gap: clamp(18px, 2vw, 32px);
+  align-items: center;
+  margin-bottom: 16px;
+}
+.showcase-tabs button {
+  position: relative;
+  color: var(--ink-dim);
+  font-size: 0.9375rem;
+  font-weight: 520;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  background: none;
+  min-height: var(--control);
+  padding: 0 2px;
+}
+.showcase-tabs svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+.showcase-tabs button:hover,
+.showcase-tabs [aria-selected="true"] {
+  color: var(--ink-strong);
+}
+.showcase-tabs [aria-selected="true"] svg {
+  color: var(--action-ink);
+}
+.showcase-tabs [aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--action-ink);
+  border-radius: 2px;
+}
+.showcase-examples {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.showcase-examples > [role="tabpanel"] {
+  min-width: 0;
+  grid-area: 1/1;
+  border-radius: var(--radius-panel);
+}
+.showcase-examples > [role="tabpanel"]:focus-visible {
+  outline: 2px solid var(--action-ink);
+  outline-offset: 4px;
+}
+.showcase-examples > [aria-hidden="true"],
+.showcase-examples > [aria-hidden="true"] * {
+  visibility: hidden !important;
+}
+.showcase-examples .route-hint {
+  padding-top: 12px;
+  font-size: var(--type-label);
+  color: var(--ink-dim);
+}
+.route-demo[data-live-enabled] + .route-hint {
+  display: none;
+}
+.homepage .introduction {
+  padding-block: clamp(28px, 3vw, 46px);
+  align-items: center;
+}
+.homepage .introduction .actions {
+  align-items: center;
+}
+@media (min-width: 991px) {
+  .showcase-examples .featured-trace {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+@media (max-width: 800px) {
+  .homepage .introduction {
+    gap: 18px;
+  }
+  .showcase-tabs {
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 4px;
+  }
+  .showcase-tabs button {
+    flex: 1;
+    gap: 6px;
+    font-size: var(--type-label);
+    padding: 0;
+  }
+  .showcase-tabs svg {
+    width: 16px;
+    height: 16px;
+  }
+  .homepage .introduction .actions {
+    margin-top: 16px;
+  }
+  .showcase-examples {
+    position: relative;
+    gap: 18px;
+  }
+  .showcase-examples > [aria-hidden="true"] {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .homepage .hero-copy [data-caption] {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .showcase-tabs svg {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .homepage .introduction {
+    padding-top: 28px;
+  }
+  .homepage .hero-copy h1 + p:not(.eyebrow) {
+    font-size: 1.125rem;
+    margin-top: 16px;
+  }
+  .homepage .hero-copy > p:not(.eyebrow) {
+    font-size: 1rem;
+  }
+  .homepage .actions {
+    margin-top: 16px;
+  }
+  .homepage .featured-trace h2 {
+    margin: 14px 0;
+  }
+}
+@media (max-width: 370px) {
+  .feature-output dl {
+    grid-template-columns: 1fr;
+  }
+  .feature-output dl div + div {
+    border: 0;
+    padding: 0;
+  }
+  .feature-output dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+@media (max-width: 370px) {
+  .homepage .introduction .actions {
+    gap: 6px 12px;
+  }
+  .homepage .introduction .button {
+    padding-inline: 12px;
+  }
+  .homepage .introduction .actions a {
+    font-size: 0.875rem;
   }
 }

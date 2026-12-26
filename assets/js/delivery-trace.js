@@ -12,19 +12,33 @@
     for (const panel of panels) panel.setAttribute("aria-hidden", String(panel.dataset.vdPanel !== mode));
     for (const note of notes) note.setAttribute("aria-hidden", String(note.dataset.vdNote !== mode));
   }
+  const study = trace.closest("[data-investigation]");
+  let choose = (mode) => show(buttons.find((button) => button.dataset.vdMode === mode));
   buttons.forEach((button, i) => {
-    button.addEventListener("click", () => show(button));
+    button.addEventListener("click", () => choose(button.dataset.vdMode));
     button.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
       event.preventDefault();
       const offset = event.key === "ArrowRight" ? 1 : -1;
       const next = buttons[(i + offset + buttons.length) % buttons.length];
       next.focus();
-      show(next);
+      choose(next.dataset.vdMode);
     });
   });
-  // A link may name the mode. Anything else opens on Insert, where the repair is visible.
-  const requested = new URL(location.href).searchParams.get("input");
-  show(buttons.find((button) => button.dataset.vdMode === requested) || buttons[0]);
-  group.hidden = false;
+  if (study) {
+    study.caseExample = {
+      show: choose,
+      bind(select, reset) {
+        choose = select;
+        const control = trace.querySelector("[data-vd-reset]");
+        control.hidden = false;
+        control.onclick = reset;
+        group.hidden = false;
+      }
+    };
+  } else {
+    const requested = new URL(location.href).searchParams.get("input");
+    show(buttons.find((button) => button.dataset.vdMode === requested) || buttons[0]);
+    group.hidden = false;
+  }
 })();

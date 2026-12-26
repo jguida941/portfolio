@@ -109,21 +109,21 @@
     if (correct.status === "accepted") {
       return [
         "Both versions save the update.",
-        "All four values are valid, so these changes are expected. To test whether a rejected update leaves anything behind, load “Reveal the bug”."
+        "All four values are valid, so these changes are expected. To test whether a rejected update leaves anything behind, load “Different name · Jordan”."
       ];
     }
     if (changed.length) {
       if (changed.length === 1) {
         const field = changed[0];
         return [
-          "These inputs expose the bug.",
-          "The incorrect version saved “" +
-            incorrect.stored[field.key] +
-            "” before rejecting the " +
-            fieldLabel(incorrect.rejectedField).toLowerCase() +
-            ". The correct version kept “" +
+          "Both rejected the " + fieldLabel(incorrect.rejectedField).toLowerCase() + ".",
+          "The working version kept “" +
             original[field.key] +
-            "”. A test can now see the difference."
+            "”. The faulty example already saved “" +
+            incorrect.stored[field.key] +
+            "”. Checking the saved " +
+            field.label.toLowerCase() +
+            " exposes the mistake."
         ];
       }
       return [
@@ -149,9 +149,11 @@
     ];
   }
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const proposed = Object.fromEntries(fields.map((field) => [field.key, inputs.get(field.key).value]));
+  function values() {
+    return Object.fromEntries(fields.map((field) => [field.key, inputs.get(field.key).value]));
+  }
+
+  function run(proposed) {
     try {
       const correct = model.runUpdate(original, proposed, "correct");
       const incorrect = model.runUpdate(original, proposed, "incorrect");
@@ -189,22 +191,47 @@
         true
       );
     }
-  });
+  }
 
-  form.addEventListener("input", (event) => {
-    if (!event.target.matches("[data-contact-input]")) return;
-    preset.value = "custom";
-    hint.textContent = "Your own inputs. Every run starts from the original contact.";
-    const announce = hasRun;
-    clearResults(
-      "Run the updated values.",
-      "See what each version keeps with the values you entered.",
-      announce
-    );
-  });
-  preset.addEventListener("change", () => loadPreset(preset.value));
-  reset.addEventListener("click", () => loadPreset(config.defaultPreset));
-  loadPreset(config.defaultPreset, false);
-  inputGroup.disabled = false;
-  root.querySelector("[data-contact-fallback]").hidden = true;
+  root.closest("[data-investigation]").caseExample = {
+    runnable: true,
+    bind(choose, clear) {
+      const compare = (id) => {
+        choose(id, true, id === "custom" ? values() : null);
+        if (!lesson.hidden) {
+          lesson.focus({ preventScroll: true });
+          lesson.scrollIntoView({ block: "nearest" });
+        }
+      };
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        compare(preset.value);
+      });
+      form.addEventListener("input", (event) => {
+        if (event.target.matches("[data-contact-input]")) choose("custom", false, values());
+      });
+      preset.onchange = () => choose(preset.value);
+      reset.onclick = clear;
+      root.querySelector("[data-contact-reveal]").onclick = () => compare("reveal");
+      inputGroup.disabled = false;
+      root.querySelector("[data-contact-fallback]").hidden = true;
+    },
+    show(input, state) {
+      if (input === "custom") {
+        for (const [key, field] of inputs) {
+          if (field.value !== state.draft[key]) field.value = state.draft[key];
+        }
+        preset.value = "custom";
+        hint.textContent = "Your own inputs. These stay in this tab and are omitted from links.";
+        clearResults(
+          "Run the updated values.",
+          "See what each version keeps with the values you entered.",
+          hasRun
+        );
+      } else {
+        loadPreset(input, !state.run);
+      }
+      if (state.run) run(values());
+    }
+  };
 })();

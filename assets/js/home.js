@@ -86,7 +86,15 @@
       return;
     }
 
+    const full = box.querySelector(".mini-footer a");
     const clear = (message) => {
+      // Only named, public examples travel to the case file.
+      const url = new URL(full.href);
+      const selection =
+        input.value === initial.firstName ? "earlier" : input.value === preset.firstName ? "reveal" : null;
+      url.searchParams.set("input", selection || "reveal");
+      full.href = url.href;
+      full.textContent = selection ? "Open full example" : "Open the " + preset.firstName + " example";
       results.hidden = true;
       correctName.textContent = "";
       incorrectName.textContent = "";

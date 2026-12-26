@@ -1,4 +1,3 @@
-/* Gallery enhancements only. The other nine course routes keep their original styles. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -8,11 +7,20 @@
   white-space: nowrap;
 }
 .gallery-toolbar {
-  flex-wrap: wrap;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 24px 0;
+  border-top: 1px solid var(--hairline);
 }
-.project-filter {
-  flex: 0 1 425px;
+.gallery-toolbar h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.gallery-toolbar .minor {
+  margin: 6px 0 0;
 }
 .project-preview:hover .preview-note .clip-action,
 .project-preview:hover .preview-note .clip-action span {
@@ -27,6 +35,7 @@
   display: none;
 }
 .project-filter {
+  flex: 0 1 425px;
   display: flex;
   gap: 12px;
   min-width: 0;
@@ -267,9 +276,6 @@ body:has(.clip-dialog[open]) {
   }
 }
 @media (min-width: 701px) and (max-width: 860px) {
-  .gallery-toolbar {
-    flex-wrap: wrap;
-  }
   .project-filter {
     flex: 1 0 100%;
   }
@@ -295,16 +301,57 @@ body:has(.clip-dialog[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
   .gallery-toolbar {
+    container: gallery / inline-size;
     min-height: auto;
     flex-direction: column;
     align-items: stretch;
     gap: 16px;
   }
+  .gallery-hero {
+    padding-block: 28px 22px;
+  }
+  .gallery-hero .eyebrow {
+    display: none;
+  }
+  .gallery-hero .lede {
+    margin-top: 16px;
+    font-size: 1.125rem;
+  }
+  .gallery-principle {
+    margin-top: 12px;
+  }
+  .gallery-toolbar > div:first-child {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+  .gallery-toolbar .minor {
+    margin: 0;
+  }
+  /* The toolbar is a column. Its children size by content, never by desktop width. */
   .project-filter {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .demo-filter {
-    flex: 1 0 auto;
+    padding-inline: 10px;
+  }
+  @container gallery (min-width: 21.625rem) {
+    .project-filter {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+  .filter-control select {
+    font-size: 1rem;
+    padding: 8px 30px 8px 10px;
+    text-overflow: ellipsis;
+  }
+  .filter-control span {
+    right: 13px;
   }
   .preview-note {
     font-size: 0.875rem;

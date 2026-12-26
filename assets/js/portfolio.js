@@ -122,58 +122,69 @@
   });
 })();
 
-// Engineering perspectives enhance the complete, readable HTML examples.
-(() => {
-  "use strict";
-  const root = document.querySelector("[data-perspective]");
-  if (!root) return;
-  const tabs = [...root.querySelectorAll("[data-perspective-tab]")];
-  const panels = [...root.querySelectorAll("[data-perspective-panel]")];
-  if (!tabs.length || tabs.length !== panels.length) return;
-  if (
-    tabs.some((tab) => !panels.some((panel) => panel.dataset.perspectivePanel === tab.dataset.perspectiveTab))
-  )
-    return;
-  const select = (active, focus = false) => {
-    tabs.forEach((tab) => {
-      const selected = tab === active;
+// Enhance existing, readable sections. Selection is always visitor-controlled.
+document.querySelectorAll("[data-switcher]").forEach((root) => {
+  const list = root.querySelector("[role=tablist]");
+  const tabs = [...list.querySelectorAll("button[aria-controls]")];
+  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+  if (!tabs.length || panels.some((panel) => !panel || !root.contains(panel))) return;
+  const select = (index, focus = false) => {
+    tabs.forEach((tab, i) => {
+      const selected = i === index;
+      const panel = panels[i];
+      if (!selected && tab.getAttribute("aria-selected") === "true")
+        panel.dispatchEvent(new Event("panelhide"));
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
+      // Keep the embedded window measurable even while hidden. A zero-size
+      // Qt canvas can receive the last paint from an interrupted search.
+      if (panel.parentElement.classList.contains("showcase-examples")) {
+        panel.inert = !selected;
+        panel.setAttribute("aria-hidden", String(!selected));
+      } else panel.hidden = !selected;
     });
-    panels.forEach((panel) => {
-      panel.hidden = panel.dataset.perspectivePanel !== active.dataset.perspectiveTab;
-    });
-    if (focus) active.focus();
+    for (const caption of root.querySelectorAll("[data-caption]"))
+      caption.hidden = caption.dataset.caption !== panels[index].id;
+    if (focus) tabs[index].focus();
   };
-  tabs.forEach((tab, index) => {
-    const panel = panels.find((item) => item.dataset.perspectivePanel === tab.dataset.perspectiveTab);
+  tabs.forEach((tab, i) => {
     tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-controls", panel.id);
-    panel.setAttribute("role", "tabpanel");
-    panel.setAttribute("aria-labelledby", tab.id);
-    panel.tabIndex = 0;
-    tab.addEventListener("click", () => select(tab));
+    panels[i].setAttribute("role", "tabpanel");
+    panels[i].setAttribute("aria-labelledby", tab.id);
+    panels[i].tabIndex = 0;
+    tab.addEventListener("click", () => select(i));
     tab.addEventListener("keydown", (event) => {
-      let next;
-      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
-      else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = tabs.length - 1;
-      else return;
+      const next = {
+        ArrowRight: (i + 1) % tabs.length,
+        ArrowLeft: (i + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      }[event.key];
+      if (!Number.isInteger(next)) return;
       event.preventDefault();
-      select(tabs[next], true);
+      select(next, true);
     });
   });
-  const defaultTab =
-    tabs.find((tab) => tab.dataset.perspectiveTab === root.dataset.perspectiveDefault) || tabs[0];
-  select(defaultTab);
-  document.querySelectorAll("[data-perspective-target]").forEach((link) => {
-    const target = tabs.find((tab) => tab.dataset.perspectiveTab === link.dataset.perspectiveTarget);
-    if (target) link.addEventListener("click", () => select(target));
+  const destination = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    return panels.findIndex((panel) => target && panel.contains(target));
+  };
+  const active = destination();
+  const initial = tabs.findIndex((tab) => tab.dataset.perspectiveTab === root.dataset.perspectiveDefault);
+  select(active >= 0 ? active : Math.max(initial, 0));
+  if (root.hasAttribute("data-perspective")) {
+    document.querySelectorAll("[data-perspective-target]").forEach((link) => {
+      const i = tabs.findIndex((tab) => tab.dataset.perspectiveTab === link.dataset.perspectiveTarget);
+      if (i >= 0) link.addEventListener("click", () => select(i));
+    });
+    root.classList.add("perspective-enhanced");
+  }
+  window.addEventListener("hashchange", () => {
+    const index = destination();
+    if (index >= 0) select(index);
   });
-  root.classList.add("perspective-enhanced");
-  root.querySelector(".perspective-tabs").hidden = false;
-})();
+  list.hidden = false;
+});
 
 // Reading aids. Every page works without this block: disclosures and in-page links are plain HTML.
 (() => {
@@ -207,12 +218,6 @@
   };
   window.addEventListener("hashchange", reveal);
   reveal();
-  document.querySelectorAll('a[href="#narrative"]').forEach((link) =>
-    link.addEventListener("click", () => {
-      const reader = document.querySelector("#narrative > details.reader");
-      if (reader) reader.open = true;
-    })
-  );
   window.addEventListener("beforeprint", () =>
     document.querySelectorAll("details").forEach((box) => {
       box.open = true;
@@ -232,7 +237,7 @@
   const mark = () => {
     queued = false;
     // The reading line sits just under the bar once it is stuck to the top; before that, no section is current.
-    const line = Math.min(bar.getBoundingClientRect().bottom, bar.offsetHeight) + 48;
+    const line = Math.max(0, Math.min(bar.getBoundingClientRect().bottom, bar.offsetHeight)) + 48;
     let found = null;
     pairs.forEach(([section, link]) => {
       if (section.getBoundingClientRect().top <= line) found = link;

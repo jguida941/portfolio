@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="VoiceTerm turns speech into an editable prompt for a terminal coding assistant. One revision reported “responding” after an insert that submitted nothing. The repair is one condition, and the existing test could not see the difference."
+      content="VoiceTerm showed “Responding” while a prompt was still editable. I traced the status to an unconditional state change and made submission the deciding condition."
     />
     <meta name="color-scheme" content="dark" />
-    <title>Should typing a prompt say the assistant is responding? | Justin Guida</title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=738f62763af0" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=a0d3c297e242" />
-    <script src="../assets/js/portfolio.js?v=6b31bd3a5a86" defer></script>
-    <link rel="stylesheet" href="../assets/css/investigation.css?v=fd2d7644f612" />
-    <link rel="stylesheet" href="../assets/css/delivery-trace.css?v=2b02e01d7e6d" />
-    <script src="../assets/js/delivery-trace.js?v=a37503f916bb" defer></script>
+    <title>Should an editable prompt say “Responding”? | Justin Guida</title>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=2607b3b54217" />
+    <script src="../assets/js/portfolio.js?v=342890353178" defer></script>
+    <link rel="stylesheet" href="../assets/css/investigation.css?v=8dae870f5b95" />
+    <link rel="stylesheet" href="../assets/css/delivery-trace.css?v=d966df01f1fb" />
+    <script src="../assets/js/delivery-trace.js?v=9e3d7d34502c" defer></script>
+    <script src="../assets/js/case-reader.js?v=d1831a9c26f4" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -22,12 +23,17 @@
       <header class="topbar">
         <a class="wordmark" href="../index.html">Justin Guida</a>
         <nav class="primary-nav" aria-label="Primary navigation">
-          <a href="../index.html">Portfolio</a>
-          <a href="code-review.html">Code review</a>
-          <a href="outcomes.html">Outcomes</a>
-          <a href="downloads.html">Downloads</a>
-          <a href="projects.html">More work</a>
+          <a href="../index.html">Home</a>
+          <a href="code-review.html" aria-current="page"
+            ><span><span class="nav-detail">Engineering </span>Workbench</span></a
+          >
+          <a href="projects.html">Projects</a>
+          <a href="aboutme.html">About</a>
+          <a href="contact.html">Contact</a>
         </nav>
+        <a class="profile-link" href="https://github.com/jguida941"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
       </header>
       <main id="main">
         <div class="breadcrumb">
@@ -35,37 +41,42 @@
         </div>
         <header class="case-hero">
           <p class="eyebrow">
-            <strong>VoiceTerm</strong> &middot; Engineering investigation &middot; Recorded from native tests
+            <strong>VoiceTerm</strong> &middot; Verified repair &middot; Recorded from native tests
           </p>
-          <h1>Should typing a prompt say the assistant is responding?</h1>
+          <h1>Should an editable prompt say “Responding”?</h1>
           <p class="lede">
-            VoiceTerm turns speech into an editable prompt for a terminal coding assistant. One revision
-            reported “responding” after an insert that submitted nothing. The repair is one condition, and the
-            existing test could not see the difference.
+            VoiceTerm showed “Responding” while a prompt was still editable. I traced the status to an
+            unconditional state change and made submission the deciding condition.
           </p>
           <p class="meta-line">Rust · Local speech recognition · Terminal UI</p>
           <div class="actions">
-            <a class="button primary" href="#trace">Follow the trace</a
-            ><a
-              class="button"
-              href="https://github.com/jguida941/voiceterm"
-              aria-label="View project: VoiceTerm on GitHub"
-              >View project</a
-            >
+            <a class="button primary" href="#trace"
+              >Trace Insert
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  d="M8 2v12m-5-5 5 5 5-5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  fill="none"
+                /></svg></a
+            ><a class="text-link" href="#source"
+              >Inspect source
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M8 2v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none" /></svg
+            ></a>
           </div>
         </header>
         <nav class="section-nav" aria-label="Sections of this investigation">
-          <a href="#trace">Trace</a><a href="#decision">Repair</a><a href="#verification">Tests</a
-          ><a href="#limits">History and limits</a>
+          <a href="#trace">Example</a><a href="#overview">Problem</a><a href="#source">Source</a
+          ><a href="#changes">Decision</a><a href="#evidence">Evidence</a>
         </nav>
         <div class="investigation vd-story" data-investigation="voiceterm-delivery">
           <section class="case-section" id="trace">
             <p class="section-kicker">Recorded from a native test fixture</p>
             <h2>One dictated word, two send modes</h2>
             <p>
-              In Insert mode VoiceTerm types the words and waits for Enter. The parent revision set the state
-              to Responding after every successful delivery, so the status line said “responding” when nothing
-              had been submitted. What the interface said no longer matched what the operation did.
+              Can you still edit the prompt? Insert types the word and waits. Auto also presses Enter. Switch
+              modes to compare the status before and after my repair.
             </p>
             <div class="vd-trace" role="group" aria-label="Recorded delivery of one dictated word">
               <div class="vd-switch" role="group" aria-label="Choose a send mode" hidden>
@@ -73,9 +84,20 @@
                 <button type="button" data-vd-mode="insert">Insert<span>Type it and wait</span></button>
                 <button type="button" data-vd-mode="auto">Auto<span>Type it and press Enter</span></button>
               </div>
+              <button type="button" hidden class="case-reset" data-vd-reset>Reset</button>
               <div class="vd-modes">
                 <div class="vd-mode" data-vd-panel="insert">
-                  <h4>Insert mode</h4>
+                  <h3>Insert mode</h3>
+                  <dl class="status-pair" data-reader-result>
+                    <div>
+                      <dt>Before</dt>
+                      <dd>Responding</dd>
+                    </div>
+                    <div>
+                      <dt>After repair</dt>
+                      <dd>Idle</dd>
+                    </div>
+                  </dl>
                   <div class="vd-columns">
                     <span>What the operation did</span><span>What the interface reported</span>
                   </div>
@@ -207,7 +229,17 @@
                   </div>
                 </div>
                 <div class="vd-mode" data-vd-panel="auto">
-                  <h4>Auto mode</h4>
+                  <h3>Auto mode</h3>
+                  <dl class="status-pair" data-reader-result>
+                    <div>
+                      <dt>Before</dt>
+                      <dd>Responding</dd>
+                    </div>
+                    <div>
+                      <dt>After repair</dt>
+                      <dd>Responding</dd>
+                    </div>
+                  </dl>
                   <div class="vd-columns">
                     <span>What the operation did</span><span>What the interface reported</span>
                   </div>
@@ -353,27 +385,269 @@
                 </p>
               </div>
             </div>
+            <div class="review-trail">
+              <a class="button" href="#source" data-follow>Review code<span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#evidence">Evidence and limits</a
+              ><span class="selected-name" data-selected hidden></span>
+            </div>
           </section>
-          <section class="case-section" id="decision">
-            <h2>The repair, and the test that can see it</h2>
+          <section class="case-section" id="overview">
+            <div class="problem">
+              <div>
+                <h2>The problem</h2>
+                <p>
+                  A person dictating a prompt needs to know whether there is still time to edit it. Delivery
+                  to the terminal can succeed while the prompt is still waiting for Enter.
+                </p>
+              </div>
+              <div class="guarantee">
+                <p class="section-kicker">The intended guarantee</p>
+                <p>
+                  In this delivery path, only a submitted prompt should switch an idle session to Responding.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section class="case-section" id="source">
+            <div class="case-reader" data-initial="insert" data-revealing="insert" data-start="trace">
+              <div class="reader-head">
+                <h2>Review the code and tests</h2>
+                <a class="text-link" href="#trace">Back to example ↑</a>
+              </div>
+              <p class="reading-context" data-context aria-live="polite" aria-atomic="true" hidden></p>
+              <div class="reader-controls" hidden>
+                <div class="reader-switch" role="group" aria-label="Inspect the selected example">
+                  <button type="button" data-read="code">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="m6 5-5 5 5 5m8-10 5 5-5 5M12 2 8 18" /></svg
+                    >Code
+                  </button>
+                  <button type="button" data-read="compare">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <rect x="2" y="3" width="16" height="14" rx="2" />
+                      <path d="M10 3v14" /></svg
+                    >Compare
+                  </button>
+                  <button type="button" data-read="test">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <circle cx="10" cy="10" r="8" />
+                      <path d="m6 10 3 3 5-6" /></svg
+                    >Test
+                  </button>
+                </div>
+                <label class="file-choice"
+                  >Excerpt<select data-file>
+                    <option value="guard">Guard · 149–155</option>
+                    <option value="always">Always · 149–153</option>
+                    <option value="route">Route · 118–126</option>
+                    <option value="insert-test">Insert test · 259–262</option>
+                    <option value="auto-test">Auto test · 238–241</option>
+                    <option value="helper-test">Helper test · 206–214</option>
+                  </select></label
+                >
+              </div>
+              <div class="source-focus-list">
+                <article
+                  class="source-focus"
+                  id="read-guard"
+                  data-code="guard"
+                  data-first="149"
+                  data-marks="151 152"
+                >
+                  <h3>delivery.rs · Repair d7738f2 · 149–155</h3>
+                  <p>
+                    Only a newline means the prompt was submitted. I used that result at the point where the
+                    state changes.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="delivery.rs · Repair d7738f2 · 149–155"
+                  ><code>match send_transcript(io.session, text, mode) {
+    Ok(sent_newline) =&gt; {
+        if sent_newline {
+            io.status_state.recording_state = RecordingState::Responding;
+        }
+        sent_newline
+    }</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-always"
+                  data-code="always"
+                  data-first="149"
+                  data-marks="151 152"
+                >
+                  <h3>delivery.rs · Parent 8819d23 · 149–153</h3>
+                  <p>The parent returned the right boolean but set Responding for both outcomes.</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="delivery.rs · Parent 8819d23 · 149–153"
+                  ><code>match send_transcript(io.session, text, mode) {
+    Ok(sent_newline) =&gt; {
+        io.status_state.recording_state = RecordingState::Responding;
+        sent_newline
+    }</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-route"
+                  data-code="route"
+                  data-first="118"
+                  data-marks="120 121 124 125"
+                >
+                  <h3>delivery.rs · Repair d7738f2 · 118–126</h3>
+                  <p>Auto sends a newline. Insert only types. Both operations can succeed.</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="delivery.rs · Repair d7738f2 · 118–126"
+                  ><code>match mode {
+    VoiceSendMode::Auto =&gt; {
+        session.send_text_with_newline(trimmed)?;
+        Ok(true)
+    }
+    VoiceSendMode::Insert =&gt; {
+        session.send_text(trimmed)?;
+        Ok(false)
+    }</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-insert-test"
+                  data-code="insert-test"
+                  data-first="259"
+                  data-marks="260 261"
+                >
+                  <h3>delivery.rs · Repair d7738f2 · 259–262</h3>
+                  <p>
+                    This check crosses the caller boundary. Insert should return false and leave an idle
+                    session Idle.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="delivery.rs · Repair d7738f2 · 259–262"
+                  ><code>    let sent = deliver_transcript(&quot;hello&quot;, &quot;Native&quot;, VoiceSendMode::Insert, &amp;mut io, 0, None);
+    assert!(!sent);
+    assert_eq!(io.status_state.recording_state, RecordingState::Idle);
+}</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-auto-test"
+                  data-code="auto-test"
+                  data-first="238"
+                  data-marks="239 240"
+                >
+                  <h3>delivery.rs · Repair d7738f2 · 238–241</h3>
+                  <p>Auto must still return true and move the idle session to Responding.</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="delivery.rs · Repair d7738f2 · 238–241"
+                  ><code>    let sent = deliver_transcript(&quot;hello&quot;, &quot;Native&quot;, VoiceSendMode::Auto, &amp;mut io, 0, None);
+    assert!(sent);
+    assert_eq!(io.status_state.recording_state, RecordingState::Responding);
+}</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-helper-test"
+                  data-code="helper-test"
+                  data-first="206"
+                  data-marks="208 209 212 213"
+                >
+                  <h3>delivery.rs · Parent 8819d23 · 206–214</h3>
+                  <p>
+                    The earlier test proved routing and trimming. It never reached the state change in the
+                    caller.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="delivery.rs · Parent 8819d23 · 206–214"
+                  ><code>fn send_transcript_respects_mode_and_trims() {
+    let mut session = StubSession::default();
+    let sent = send_transcript(&amp;mut session, &quot; hello &quot;, VoiceSendMode::Auto).unwrap();
+    assert!(sent);
+    assert_eq!(session.sent_with_newline, vec![&quot;hello&quot;]);
+
+    let sent = send_transcript(&amp;mut session, &quot; hi &quot;, VoiceSendMode::Insert).unwrap();
+    assert!(!sent);
+    assert_eq!(session.sent, vec![&quot;hi&quot;]);</code></pre>
+                </article>
+              </div>
+              <div class="line-controls" hidden>
+                <button type="button" data-step="-1" aria-label="Previous highlighted line">↑</button>
+                <output data-position></output
+                ><button type="button" data-step="1" aria-label="Next highlighted line">↓</button>
+                <a class="text-link" href="#source" data-permalink>Link to line</a>
+              </div>
+              <div class="reader-challenge" id="challenge">
+                <div class="reader-head">
+                  <h3>Challenge the decision</h3>
+                  <a class="text-link" href="#evidence">View evidence ↓</a>
+                </div>
+                <div class="challenge-list">
+                  <div
+                    class="review-path"
+                    data-path="insert"
+                    data-main="guard"
+                    data-compare="always"
+                    data-test="insert-test"
+                    data-test-line="261"
+                    data-proof="delivery"
+                  >
+                    <p class="review-ask">
+                      <strong>Insert</strong> <span>Would hiding the banner fix it?</span>
+                    </p>
+                    <p class="review-reason">
+                      The caller would still record Responding. The test checks that state directly, even
+                      without a banner.
+                    </p>
+                    <a class="text-link" href="#trace" data-try="auto">Try Auto →</a>
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="auto"
+                    data-main="guard"
+                    data-compare="always"
+                    data-test="auto-test"
+                    data-test-line="240"
+                    data-proof="delivery"
+                  >
+                    <p class="review-ask">
+                      <strong>Auto</strong> <span>Why not remove the state change?</span>
+                    </p>
+                    <p class="review-reason">
+                      Auto really does send Enter. Leaving the session Idle would break this previously
+                      correct path.
+                    </p>
+                    <a class="text-link" href="#trace" data-try="insert">Try Insert →</a>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="vd-decision">
               <div>
                 <h3>What changed</h3>
                 <p>
-                  The delivery function already knew whether a newline was sent. The repair uses that value
-                  before changing the state.
+                  The delivery function already knew whether a newline was sent. I kept that decision in one
+                  place and used the result at the caller.
                 </p>
                 <pre
                   class="vd-diff"
                   tabindex="0"
+                  role="group"
                   aria-label="Production change in delivery.rs"
-                ><code><span>Ok(sent_newline) =&gt; {</span>
+                ><code><span class=""> Ok(sent_newline) =&gt; {</span>
 <span class="vd-del">-    io.status_state.recording_state = RecordingState::Responding;</span>
 <span class="vd-add">+    if sent_newline {</span>
 <span class="vd-add">+        io.status_state.recording_state = RecordingState::Responding;</span>
 <span class="vd-add">+    }</span>
-<span>    sent_newline</span>
-<span>}</span></code></pre>
+<span class="">     sent_newline</span></code></pre>
                 <p>
                   <a
                     href="https://github.com/jguida941/voiceterm/commit/d7738f2658b337f96b012e24919ce17316033ccc"
@@ -381,88 +655,101 @@
                   >
                 </p>
               </div>
-              <div id="verification">
+              <div>
                 <h3>Why the existing test passed</h3>
                 <p>
-                  The earlier test checks the helper that routes and trims the text. The state is set one
-                  level up, in the function that calls it. That test passes on both revisions.
-                </p>
-                <dl class="vd-tests">
-                  <div>
-                    <dt>Parent 8819d23 with the two new tests</dt>
-                    <dd><span data-vd-tests="before">5 passed, 1 failed</span></dd>
-                  </div>
-                  <div>
-                    <dt>Repair d7738f2</dt>
-                    <dd><span data-vd-tests="after">6 passed, none failed</span></dd>
-                  </div>
-                </dl>
-                <p class="vd-failure">
-                  The failing test was
-                  <code>deliver_transcript_keeps_idle_when_insert_does_not_send_newline</code>. It expected
-                  <code>Idle</code> and found <code>Responding</code>.
+                  The earlier test checked routing and trimming in the helper. The caller changed the state
+                  one level up. I added checks at that boundary for both modes. Choose Test above to follow
+                  the selected call.
                 </p>
               </div>
             </div>
           </section>
-          <section class="case-section" id="limits">
-            <h2>History and limits</h2>
-            <h3>Read from the public history</h3>
+          <section class="case-section" id="changes">
+            <h2 id="decision">Use what the operation reported</h2>
             <p>
-              The parent commit
-              <a href="https://github.com/jguida941/voiceterm/commit/8819d23debfd686050b7e8e58bea5e5a3f57c404"
-                >8819d23</a
+              I kept the successful delivery path and used the returned boolean to guard the status change.
+              Insert leaves the existing state alone. Auto still changes it.
+            </p>
+            <h3>Alternatives and tradeoffs</h3>
+            <p>
+              Checking the chosen mode again would repeat the routing logic at the call site. Suppressing the
+              banner would hide what happened after an actual submission. Using the returned result keeps one
+              decision about Enter, at the cost of relying on the helper to report it accurately.
+            </p>
+          </section>
+          <section class="case-section" id="evidence">
+            <h2 id="verification" data-receipt="delivery">Evidence and its limits</h2>
+            <p>
+              Recorded native Rust tests with a stub terminal session. The same two regression tests were run
+              against both versions.
+            </p>
+            <dl class="vd-tests">
+              <div>
+                <dt>Parent 8819d23 with the two new tests</dt>
+                <dd><span data-vd-tests="before">5 passed, 1 failed</span></dd>
+              </div>
+              <div>
+                <dt>Repair d7738f2</dt>
+                <dd><span data-vd-tests="after">6 passed, none failed</span></dd>
+              </div>
+            </dl>
+            <p class="vd-failure">
+              The failing test was
+              <code>deliver_transcript_keeps_idle_when_insert_does_not_send_newline</code>. It expected
+              <code>Idle</code> and found <code>Responding</code>.
+            </p>
+            <div id="limits">
+              <h3>What the recording covers</h3>
+              <p data-recording-scope>
+                The two lanes come from focused native tests with a stub session and from the status formatter
+                at 80 columns. The status line is shown with its padding removed. This is not a live terminal,
+                a microphone or a real assistant. No lost work or unintended submission was demonstrated.
+                Insert never sent a newline on either revision. The browser selects which recorded result to
+                show and runs nothing from the project.
+              </p>
+              <h3>Read from the public history</h3>
+              <p>
+                The parent commit
+                <a
+                  href="https://github.com/jguida941/voiceterm/commit/8819d23debfd686050b7e8e58bea5e5a3f57c404"
+                  >8819d23</a
+                >
+                introduced the unconditional state change on February 16, 2026. The repair is the commit that
+                directly follows it, made the same night. The tag v1.0.68 was cut after both commits, so the
+                tagged source contains the repair. These statements come from the commit history. No test run
+                supports them, and the timing says nothing about how the defect was found.
+              </p>
+              <h3>Later revision</h3>
+              <p>
+                The same six tests ran on the later revision 05c28d8 on
+                <time datetime="2026-12-13">2026-12-13</time>:
+                <span data-vd-tests="recheck">6 passed, none failed</span>. That revision has further changes,
+                and its status line was not observed.
+              </p>
+            </div>
+          </section>
+
+          <aside class="connection" id="continue">
+            <p class="eyebrow">Related investigation</p>
+            <h2>
+              <a href="contact-service.html#example"
+                >Can a rejected edit still change a contact? <span aria-hidden="true">→</span></a
               >
-              introduced the unconditional state change on February 16, 2026. The repair is the commit that
-              directly follows it, made the same night. The tag v1.0.68 was cut after both commits, so the
-              tagged source contains the repair. These statements come from the commit history. No test run
-              supports them, and the timing says nothing about how the defect was found.
-            </p>
-            <h3>Later revision</h3>
-            <p>
-              The same six tests ran on the later revision 05c28d8 on
-              <time datetime="2026-12-13">2026-12-13</time>:
-              <span data-vd-tests="recheck">6 passed, none failed</span>. That revision has further changes,
-              and its status line was not observed.
-            </p>
-            <h3>What this does not show</h3>
-            <p>
-              The two lanes come from focused native tests with a stub session and from the status formatter
-              at 80 columns. The status line is shown with its padding removed. This is not a live terminal, a
-              microphone or a real assistant. No lost work or unintended submission was demonstrated. Insert
-              never sent a newline on either revision. The browser selects which recorded result to show and
-              runs nothing from the project.
-            </p>
-          </section>
-          <section class="case-section" id="continue">
-            <h2>Keep exploring</h2>
-            <ul class="resource-list">
-              <li>
-                <div>
-                  <strong>VoiceTerm</strong
-                  ><span class="minor"
-                    >A Rust terminal companion that turns local speech into editable prompts for Codex and
-                    Claude Code.</span
-                  >
-                </div>
-                <a class="button" href="projects.html#project-voiceterm">See it in More work</a>
-              </li>
-              <li>
-                <div>
-                  <strong>Engineering workbench</strong
-                  ><span class="minor">Source, comparison and a rejected update in Contact Service</span>
-                </div>
-                <a class="button" href="code-review.html">Open the workbench</a>
-              </li>
-            </ul>
-          </section>
+            </h2>
+            <div class="case-return">
+              <a class="text-link" href="code-review.html#investigations">All investigations</a>
+              <a class="text-link" href="projects.html#project-voiceterm">VoiceTerm in Projects</a
+              ><a class="text-link" href="https://github.com/jguida941/voiceterm">Project on GitHub ↗</a>
+            </div>
+          </aside>
         </div>
       </main>
       <footer class="footer">
         <a class="footer-name" href="../index.html"><strong>Justin Guida</strong> Portfolio</a>
         <nav aria-label="Footer">
           <a href="aboutme.html">About</a><a href="contact.html">Contact</a>
-          <a href="downloads.html">Downloads</a>
+          <a href="code-review.html">Engineering Workbench</a>
           <a
             class="github-link"
             href="https://github.com/jguida941"

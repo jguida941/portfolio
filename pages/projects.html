@@ -9,10 +9,10 @@
     />
     <meta name="color-scheme" content="dark" />
     <title>Public projects | Justin Guida</title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=738f62763af0" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=a0d3c297e242" />
-    <script src="../assets/js/portfolio.js?v=6b31bd3a5a86" defer></script>
-    <link rel="stylesheet" href="../assets/css/previews.css?v=bf9be62e8928" />
+    <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=2607b3b54217" />
+    <script src="../assets/js/portfolio.js?v=342890353178" defer></script>
+    <link rel="stylesheet" href="../assets/css/previews.css?v=c73617d6f682" />
     <script src="../assets/js/gallery-filter.js?v=e914e2e99525" defer></script>
     <script src="../assets/js/projects.js?v=4a818ea98028" defer></script>
     <script src="../assets/js/app.js?v=1a4b2154819c" defer></script>
@@ -24,21 +24,27 @@
       <header class="topbar">
         <a class="wordmark" href="../index.html">Justin Guida</a>
         <nav class="primary-nav" aria-label="Primary navigation">
-          <a href="../index.html">Portfolio</a>
-          <a href="code-review.html">Code review</a>
-          <a href="outcomes.html">Outcomes</a>
-          <a href="downloads.html">Downloads</a>
-          <a href="projects.html" aria-current="page">More work</a>
+          <a href="../index.html">Home</a>
+          <a href="code-review.html"
+            ><span><span class="nav-detail">Engineering </span>Workbench</span></a
+          >
+          <a href="projects.html" aria-current="page">Projects</a>
+          <a href="aboutme.html">About</a>
+          <a href="contact.html">Contact</a>
         </nav>
+        <a class="profile-link" href="https://github.com/jguida941"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
       </header>
       <main id="main">
         <header class="hero gallery-hero">
           <p class="eyebrow">Selected public projects</p>
-          <h1>Beyond the capstone.</h1>
+          <h1>Projects</h1>
           <p class="lede">Developer tools, data applications and interactive ways to explore algorithms.</p>
           <p class="gallery-principle">
             Play a recorded demo, open a screenshot or visit the project on GitHub.
           </p>
+          <a class="text-link" href="#case-files">Jump to projects with source reviews ↓</a>
         </header>
         <section class="project-browser" aria-labelledby="projects-heading">
           <div class="gallery-toolbar">
@@ -126,7 +132,9 @@
                 </p>
                 <p class="meta-line">Rust · Local speech recognition · Terminal UI</p>
                 <p class="project-investigation">
-                  <a class="text-link" href="voiceterm-delivery.html">Read the engineering investigation</a>
+                  <a class="text-link" href="voiceterm-delivery.html"
+                    >Should an editable prompt say “Responding”? <span aria-hidden="true">→</span></a
+                  >
                 </p>
                 <div class="project-actions">
                   <a
@@ -925,24 +933,59 @@
             </article>
           </div>
         </section>
+        <section class="project-studies" id="case-files" aria-labelledby="studies-title">
+          <h2 id="studies-title">Projects with source reviews</h2>
+          <div>
+            <article id="project-contact-service">
+              <h3>Contact Service</h3>
+              <p class="project-investigation">
+                <a class="text-link" href="contact-service.html"
+                  >Can a rejected edit still change a contact? <span aria-hidden="true">→</span></a
+                >
+              </p>
+              <p class="project-investigation">
+                <a class="text-link" href="contact-ownership.html"
+                  >Who can change a stored contact? <span aria-hidden="true">→</span></a
+                >
+              </p>
+            </article>
+            <article id="project-course-advisor">
+              <h3>Course Advisor</h3>
+              <p class="project-investigation">
+                <a class="text-link" href="course-advisor.html"
+                  >Is this course in the cycle or just waiting on it? <span aria-hidden="true">→</span></a
+                >
+              </p>
+            </article>
+            <article id="project-mongodb-dashboard">
+              <h3>Rescue Animal Dashboard</h3>
+              <p class="project-investigation">
+                <a class="text-link" href="mongodb-dashboard.html"
+                  >Does an empty table mean nothing matched? <span aria-hidden="true">→</span></a
+                >
+              </p>
+              <p class="project-investigation">
+                <a class="text-link" href="dashboard-query.html"
+                  >When does a wider index save a read? <span aria-hidden="true">→</span></a
+                >
+              </p>
+            </article>
+          </div>
+        </section>
         <aside class="gallery-context">
-          <h2>From the work to the evidence.</h2>
+          <h2>Explore the engineering decisions</h2>
           <p>
-            The capstone case studies examine three earlier projects in detail: intended behavior,
-            architectural changes, supporting evidence, and the limits of the results.
+            These are recorded walkthroughs and screenshots. The Workbench connects projects to their source,
+            tests and interactive examples.
           </p>
-          <a class="text-link" href="../index.html#artifacts">Explore the capstone case studies</a>
-          <p class="minor">
-            These previews are recorded walkthroughs and screenshots. The applications do not run inside this
-            gallery.
-          </p>
+          <a class="text-link" href="code-review.html#investigations">Open Engineering Workbench</a>
         </aside>
       </main>
       <footer class="footer">
         <a class="footer-name" href="../index.html"><strong>Justin Guida</strong> Portfolio</a>
         <nav aria-label="Footer">
           <a href="aboutme.html">About</a><a href="contact.html">Contact</a>
-          <a href="downloads.html">Downloads</a>
+          <a href="code-review.html">Engineering Workbench</a>
           <a
             class="github-link"
             href="https://github.com/jguida941"

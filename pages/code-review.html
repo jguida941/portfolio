@@ -3,16 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Explore Contact Service source, compare revisions, and try a rejected update. Includes the CS 499 review and enhancement plan."
-    />
+    <meta name="description" content="Trace software decisions through code, tests and recorded results." />
     <meta name="color-scheme" content="dark" />
-    <title>Code review | Justin Guida</title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=738f62763af0" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=a0d3c297e242" />
-    <script src="../assets/js/portfolio.js?v=6b31bd3a5a86" defer></script>
-    <link rel="stylesheet" href="../assets/css/workbench.css?v=47ae88028b3e" />
+    <title>Engineering Workbench | Justin Guida</title>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=2607b3b54217" />
+    <script src="../assets/js/portfolio.js?v=342890353178" defer></script>
+    <link rel="stylesheet" href="../assets/css/workbench.css?v=d615a5f92eb9" />
     <script src="../assets/js/contact-model.js?v=edb760dce6a7" defer></script>
     <script src="../assets/js/workbench.js?v=4964b4337b13" defer></script>
   </head>
@@ -22,36 +19,107 @@
       <header class="topbar">
         <a class="wordmark" href="../index.html">Justin Guida</a>
         <nav class="primary-nav" aria-label="Primary navigation">
-          <a href="../index.html">Portfolio</a>
-          <a href="code-review.html" aria-current="page">Code review</a>
-          <a href="outcomes.html">Outcomes</a>
-          <a href="downloads.html">Downloads</a>
-          <a href="projects.html">More work</a>
+          <a href="../index.html">Home</a>
+          <a href="code-review.html" aria-current="page"
+            ><span><span class="nav-detail">Engineering </span>Workbench</span></a
+          >
+          <a href="projects.html">Projects</a>
+          <a href="aboutme.html">About</a>
+          <a href="contact.html">Contact</a>
         </nav>
+        <a class="profile-link" href="https://github.com/jguida941"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
       </header>
       <main id="main">
+        <section class="section" id="investigations" aria-labelledby="investigations-title">
+          <p class="eyebrow">Engineering Workbench</p>
+          <h1 id="investigations-title">What does the result prove?</h1>
+          <p class="lede">
+            Pick a question to try the example, inspect the code and see how I checked the result.
+          </p>
+          <ul class="investigation-grid">
+            <li>
+              <a href="voiceterm-delivery.html"
+                ><span class="case-meta">VoiceTerm · Verified repair</span
+                ><strong>Should an editable prompt say “Responding”?</strong
+                ><span
+                  >VoiceTerm showed “Responding” while a prompt was still editable. I traced the status to an
+                  unconditional state change and made submission the deciding condition.</span
+                ><span class="case-evidence"
+                  >Recorded from native tests <span aria-hidden="true">→</span></span
+                ></a
+              >
+            </li>
+            <li>
+              <a href="contact-service.html"
+                ><span class="case-meta">Contact Service · Test design</span
+                ><strong>Can a rejected edit still change a contact?</strong
+                ><span
+                  >The Java update already validated every field before writing. I kept the original test and
+                  added three cases that expose a faulty update that the first four missed.</span
+                ><span class="case-evidence"
+                  >Browser model and recorded Java results <span aria-hidden="true">→</span></span
+                ></a
+              >
+            </li>
+            <li>
+              <a href="contact-ownership.html"
+                ><span class="case-meta">Contact Service · Verified repair</span
+                ><strong>Who can change a stored contact?</strong
+                ><span
+                  >An unmodifiable map still exposed mutable values. I traced two ways to change a stored
+                  contact without calling the service and isolated each with a defensive copy.</span
+                ><span class="case-evidence">Recorded Java runs <span aria-hidden="true">→</span></span></a
+              >
+            </li>
+            <li>
+              <a href="course-advisor.html"
+                ><span class="case-meta">Course Advisor · Algorithm design</span
+                ><strong>Is this course in the cycle or just waiting on it?</strong
+                ><span
+                  >I separated a circular dependency from courses it blocks so the planner can explain which
+                  prerequisites need attention.</span
+                ><span class="case-evidence">Recorded C++ results <span aria-hidden="true">→</span></span></a
+              >
+            </li>
+            <li>
+              <a href="mongodb-dashboard.html"
+                ><span class="case-meta">Rescue Animal Dashboard · Failure handling</span
+                ><strong>Does an empty table mean nothing matched?</strong
+                ><span
+                  >A database failure looked like a successful search with no matches. I kept the error
+                  distinct through the data layer and the dashboard callback.</span
+                ><span class="case-evidence"
+                  >Recorded browser and Python results <span aria-hidden="true">→</span></span
+                ></a
+              >
+            </li>
+            <li>
+              <a href="dashboard-query.html"
+                ><span class="case-meta">Rescue Animal Dashboard · Data architecture</span
+                ><strong>When does a wider index save a read?</strong
+                ><span
+                  >The first page and the breed chart use the same filter. I compared the work each query did
+                  and checked that an index change kept the results intact.</span
+                ><span class="case-evidence"
+                  >Historical database and browser run <span aria-hidden="true">→</span></span
+                ></a
+              >
+            </li>
+          </ul>
+          <a class="text-link" href="#workbench">Open Java source and comparison ↓</a>
+        </section>
         <header class="wb-intro">
           <div>
-            <h1>Engineering workbench</h1>
-            <p>I changed a test to catch a mistake its original inputs could hide.</p>
+            <h2>Inside Contact Service</h2>
+            <p>I kept the original test and added three cases that expose a partial update it could miss.</p>
           </div>
-          <a href="#milestone"
-            >Code review video
-            <svg
-              aria-hidden="true"
-              class="wb-icon wb-down"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 4v16m-6-6 6 6 6-6" /></svg
-          ></a>
+          <a href="#investigations">All investigations ↑</a>
         </header>
+        <p class="minor">
+          Source view omits a project-stage reference in one comment. Code and line numbers are preserved.
+        </p>
         <div id="workbench">
           <div class="wb" role="region" aria-label="Contact Service workbench">
             <div class="wb-toolbar">
@@ -217,22 +285,6 @@
                     <path d="M14 2H5v20h14V7l-5-5v5h5M10 12l-2 2 2 2m4-4 2 2-2 2" /></svg
                   ><span>ContactTest.java</span></a
                 >
-                <a href="../downloads/source/contact-service-source.zip" download
-                  ><svg
-                    aria-hidden="true"
-                    class="wb-icon wb-download"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.7"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
-                  >Source ZIP</a
-                >
               </nav>
               <div class="wb-main">
                 <p class="wb-fallback">
@@ -241,7 +293,7 @@
                 </p>
                 <article id="lab" hidden aria-labelledby="lab-title">
                   <div class="wb-heading">
-                    <h2 id="lab-title">Can a passing test hide a bug?</h2>
+                    <h2 id="lab-title">Which name survives a rejected edit?</h2>
                     <span
                       ><svg
                         aria-hidden="true"
@@ -338,7 +390,7 @@
                     <div class="wb-outputs">
                       <div class="wb-result" data-result="correct">
                         <div>
-                          <span>Submitted logic</span><strong><bdi data-name></bdi></strong>
+                          <span>Working logic</span><strong><bdi data-name></bdi></strong>
                         </div>
                         <span class="wb-verdict"
                           ><svg
@@ -470,25 +522,25 @@
                   <p class="wb-kicker">Recorded Java execution</p>
                   <h2 id="java-title">Which inputs caught the mistake?</h2>
                   <p>
-                    A Java driver ran the submitted update and a deliberately faulty version with the inputs
+                    A Java driver ran the original update and a deliberately faulty version with the inputs
                     from two tests. Each check required the expected rejection and an unchanged record.
                   </p>
                   <table>
                     <thead>
                       <tr>
                         <th scope="col">Test inputs</th>
-                        <th scope="col">Submitted update</th>
+                        <th scope="col">Working update</th>
                         <th scope="col">Faulty example</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <th scope="row">Earlier test inputs</th>
+                        <th scope="row">Original four cases</th>
                         <td data-checks="pass">4 of 4 passed</td>
                         <td data-checks="pass">4 of 4 passed</td>
                       </tr>
                       <tr>
-                        <th scope="row">Strengthened test inputs</th>
+                        <th scope="row">Three added cases</th>
                         <td data-checks="pass">3 of 3 passed</td>
                         <td data-checks="miss">0 of 3 passed</td>
                       </tr>
@@ -496,8 +548,8 @@
                   </table>
                   <p>
                     <strong
-                      >The submitted update already met the rule. The stronger test exposed the faulty version
-                      by changing valid fields before the invalid one.</strong
+                      >The working update passed all seven cases. The faulty example passed the original four,
+                      then failed all three added cases.</strong
                     >
                   </p>
                   <p>
@@ -1044,7 +1096,7 @@
                     "     * internal {@link ConcurrentHashMap} backing the service.",
                     "     *",
                     "     * In production code we would usually expose behaviors rather than the raw map,",
-                    "     * but exposing the snapshot keeps the test suite simple for this milestone.",
+                    "     * but exposing the snapshot keeps the test suite simple [\u2026]",
                     "     */",
                     "    public Map\u003cString, Contact> getDatabase() {",
                     "        return Map.copyOf(database);",
@@ -1214,7 +1266,7 @@
                     "     *",
                     "     * Tests use this to confirm add, delete, and update methods change state as expected.",
                     "     * In production code we would usually expose behaviors rather than the raw map,",
-                    "     * but exposing the snapshot keeps the test suite simple for this milestone.",
+                    "     * but exposing the snapshot keeps the test suite simple [\u2026]",
                     "     */",
                     "    public Map\u003cString, Contact> getDatabase() {",
                     "        return database.entrySet().stream()",
@@ -1284,7 +1336,7 @@
                 "symbol": "test inputs",
                 "original": [176, 183],
                 "enhanced": [213, 219],
-                "note": "The original cases reuse stored values before the invalid field. I kept them and added cases with different earlier values. A premature write now leaves a visible change.",
+                "note": "The original four cases reuse stored values before the invalid field. I kept that test and added three cases with different earlier values. A premature write now leaves a visible change.",
                 "source": {
                   "original": [
                     "package contactapp;",
@@ -1801,8 +1853,8 @@
               }
             ],
             "demo": {
-              "title": "Can a passing test hide a bug?",
-              "intro": "Change a contact. If any new value is invalid, the whole update should be rejected. Nothing in the original contact should change.",
+              "title": "Which name survives a rejected edit?",
+              "intro": "The stored name is Alex. A blank address should leave every field unchanged. Try a different first name and see what gets saved.",
               "initial": {
                 "firstName": "Alex",
                 "lastName": "Morgan",
@@ -1827,25 +1879,25 @@
                   "label": "Address"
                 }
               ],
-              "defaultPreset": "reveal",
+              "defaultPreset": "earlier",
               "presets": [
                 {
-                  "id": "reveal",
-                  "label": "Reveal the bug",
-                  "hint": "A different first name and a blank address. Will the old name survive?",
+                  "id": "earlier",
+                  "label": "Original name \u00b7 Alex",
+                  "hint": "The same name and a blank address. An early change can hide in plain sight.",
                   "values": {
-                    "firstName": "Jordan",
+                    "firstName": "Alex",
                     "lastName": "Morgan",
                     "phone": "1234567890",
                     "address": ""
                   }
                 },
                 {
-                  "id": "earlier",
-                  "label": "Test that misses it",
-                  "hint": "The same name and a blank address. An early change can hide in plain sight.",
+                  "id": "reveal",
+                  "label": "Different name \u00b7 Jordan",
+                  "hint": "A different first name and a blank address. Will the old name survive?",
                   "values": {
-                    "firstName": "Alex",
+                    "firstName": "Jordan",
                     "lastName": "Morgan",
                     "phone": "1234567890",
                     "address": ""
@@ -1870,149 +1922,12 @@
             }
           }
         </script>
-        <section class="section" id="investigations" aria-labelledby="investigations-title">
-          <div class="section-heading">
-            <p class="section-kicker">Engineering investigations</p>
-            <h2 id="investigations-title">One question, followed to its evidence.</h2>
-          </div>
-          <p class="reading">
-            An investigation takes one behavior in a project, shows what the software did beside what it
-            reported, and gives the change and the tests that tell the two apart.
-          </p>
-          <ul class="resource-list">
-            <li>
-              <div>
-                <strong>Should typing a prompt say the assistant is responding?</strong
-                ><span class="minor">VoiceTerm &middot; Recorded from native tests</span>
-                <p>
-                  VoiceTerm turns speech into an editable prompt for a terminal coding assistant. One revision
-                  reported “responding” after an insert that submitted nothing. The repair is one condition,
-                  and the existing test could not see the difference.
-                </p>
-              </div>
-              <a
-                class="button"
-                href="voiceterm-delivery.html"
-                aria-label="Open investigation: Should typing a prompt say the assistant is responding?"
-                >Open investigation</a
-              >
-            </li>
-          </ul>
-        </section>
-        <section class="section" id="milestone" aria-labelledby="milestone-title">
-          <div class="section-heading">
-            <p class="section-kicker">CS 499 · Milestone One</p>
-            <h2 id="milestone-title">Review before revision.</h2>
-          </div>
-          <p class="reading">
-            In my original review I walked through how these three projects worked, analyzed the code and
-            planned an improvement for each. The case studies show what changed afterward.
-          </p>
-          <details class="review-recording">
-            <summary>Play the code review here · 26 min 38 sec</summary>
-            <iframe
-              title="CS 499 code review by Justin Guida"
-              loading="lazy"
-              style="width: 100%; aspect-ratio: 16/9; border: 0; display: block"
-              src="https://www.youtube-nocookie.com/embed/KoeVCYkqfKg"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allow="fullscreen; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </details>
-          <div class="actions">
-            <a class="button primary" href="https://youtu.be/KoeVCYkqfKg">Watch on YouTube</a>
-          </div>
-          <div class="review-projects">
-            <ul class="resource-list">
-              <li>
-                <div>
-                  <strong>Contact Service</strong
-                  ><span class="minor">Software design and engineering &middot; CS 320</span>
-                  <p>
-                    Defensive copies protect stored contacts from changes through shared references. The
-                    update implementation was already correct; its regression test now detects an incorrect
-                    partial update that earlier inputs could hide.
-                  </p>
-                </div>
-                <a class="button" href="contact-service.html" aria-label="View case study: Contact Service"
-                  >View case study</a
-                >
-              </li>
-              <li>
-                <div>
-                  <strong>Course Advisor</strong
-                  ><span class="minor">Algorithms and data structures &middot; CS 300</span>
-                  <p>
-                    Prerequisites become a usable study order, with clear explanations for cycles, missing
-                    requirements, and the courses blocked by them.
-                  </p>
-                </div>
-                <a class="button" href="course-advisor.html" aria-label="View case study: Course Advisor"
-                  >View case study</a
-                >
-              </li>
-              <li>
-                <div>
-                  <strong>Rescue Animal Dashboard</strong><span class="minor">Databases &middot; CS 340</span>
-                  <p>
-                    Database paging reduces data sent to the browser. Breed counts cover all matches, the map
-                    follows record identity, and database failures get an explicit message.
-                  </p>
-                </div>
-                <a
-                  class="button"
-                  href="mongodb-dashboard.html"
-                  aria-label="View case study: Rescue Animal Dashboard"
-                  >View case study</a
-                >
-              </li>
-            </ul>
-          </div>
-        </section>
-        <section class="section">
-          <div class="section-heading">
-            <p class="section-kicker">Related documents</p>
-            <h2>The journal and the plan.</h2>
-          </div>
-          <ul class="resource-list">
-            <li>
-              <div>
-                <strong>Enhancement plan</strong
-                ><span class="minor">Word, 17 KB. Unchanged submitted document.</span>
-              </div>
-              <a
-                class="button"
-                href="../downloads/documents/enhancement-plan.docx"
-                download
-                aria-label="Download Word: Enhancement plan"
-                >Download Word</a
-              >
-            </li>
-            <li>
-              <div>
-                <strong>Code review journal</strong
-                ><span class="minor">Word, 32 KB. Unchanged submitted document.</span>
-              </div>
-              <a
-                class="button"
-                href="../downloads/documents/code-review-journal.docx"
-                download
-                aria-label="Download Word: Code review journal"
-                >Download Word</a
-              >
-            </li>
-          </ul>
-          <p class="notice">
-            The journal describes how I prepared for the review and what I planned to cover.
-          </p>
-        </section>
       </main>
       <footer class="footer">
         <a class="footer-name" href="../index.html"><strong>Justin Guida</strong> Portfolio</a>
         <nav aria-label="Footer">
           <a href="aboutme.html">About</a><a href="contact.html">Contact</a>
-          <a href="downloads.html">Downloads</a>
+          <a href="code-review.html">Engineering Workbench</a>
           <a
             class="github-link"
             href="https://github.com/jguida941"

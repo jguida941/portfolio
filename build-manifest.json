@@ -1,7 +1,6 @@
 {
   "design_revision": "408f29c8c42243cd9402339de15aaf2d37915a9d",
-  "submission_status": "complete",
-  "private_video_preview": false,
+  "portfolio": "professional",
   "files": [
     {
       "path": ".nojekyll",
@@ -10,23 +9,23 @@
     },
     {
       "path": "assets/css/assurance.css",
-      "bytes": 7511,
-      "sha256": "ca71da10086079de1432bff76db9e4d056d93e1e6589e243faacee91e7fc6f6d"
+      "bytes": 9208,
+      "sha256": "d69cd24b219cbb0cd732fcf933df5055b5d57a658e169434d945249ee74daefa"
     },
     {
       "path": "assets/css/delivery-trace.css",
-      "bytes": 7849,
-      "sha256": "2b02e01d7e6d7a987519739c26426e3d946eaae69c59106e23653e06d56243c0"
+      "bytes": 9283,
+      "sha256": "d966df01f1fbf340a0c8266df5ade851ab0b5683a5f8092e6e6b20b6c818dfdd"
     },
     {
       "path": "assets/css/home.css",
-      "bytes": 17023,
-      "sha256": "3a0e24d0235140eaaa843f4948e5e9b33580d65ac820509c37b41be2bbde0655"
+      "bytes": 20675,
+      "sha256": "7646b148185f55cbbb090c46e1057e4ca86322eb5c5b742d06771056b563d2c7"
     },
     {
       "path": "assets/css/investigation.css",
-      "bytes": 229,
-      "sha256": "fd2d7644f6124e1425c854c3ee470453679ab4b44582bf7c9e3d1ca19e4f98bf"
+      "bytes": 13199,
+      "sha256": "8dae870f5b9592d123c0659e43e5073d89af1c42ab7e418a61548a34d3a74d57"
     },
     {
       "path": "assets/css/live-app.css",
@@ -35,28 +34,23 @@
     },
     {
       "path": "assets/css/portfolio.css",
-      "bytes": 41900,
-      "sha256": "a0d3c297e24267e7f3e3b06d8a4754306ba3e478b45c2ed1f3c14dffba8d9db7"
+      "bytes": 37980,
+      "sha256": "2607b3b5421791da46f41a857ea1b9bf8d0ef8fd30c73ece0e3cf938f8380cd5"
     },
     {
       "path": "assets/css/previews.css",
-      "bytes": 6634,
-      "sha256": "bf9be62e892829adae0260156dab8f814c5bc4fc5a3e803a32b42bc50a70aa14"
-    },
-    {
-      "path": "assets/css/styles.css",
-      "bytes": 20515,
-      "sha256": "b5e4528797ebdd9f5f0533815f58959d959c47034c6cac20f9e7366478340311"
+      "bytes": 7649,
+      "sha256": "c73617d6f6827b4110c10e9d75d53e5a84c4fcc2c8f7fa3d615b7e57d5823d80"
     },
     {
       "path": "assets/css/theme.css",
-      "bytes": 828,
-      "sha256": "738f62763af066a87f0afcd5424137417e805526e3f0ae0d5ebbd212d11db75c"
+      "bytes": 988,
+      "sha256": "38c37da2b0f9c6ec50ca5df4640a278cb9eafd1062b6c18e8b3f9d8269f824eb"
     },
     {
       "path": "assets/css/workbench.css",
-      "bytes": 13964,
-      "sha256": "47ae88028b3e705c3d65b3fc8091a78d05eee01b24f6dd5dd8a067a315b77b8f"
+      "bytes": 13848,
+      "sha256": "d615a5f92eb977022dd3f7c20dd2d0f37dc7792592189d99e703ece82c30bb5e"
     },
     {
       "path": "assets/images/course-advisor-before-after.png",
@@ -210,8 +204,13 @@
     },
     {
       "path": "assets/js/assurance.js",
-      "bytes": 8973,
-      "sha256": "0eb6d2580210626446b28668d72d08b89a563566b59f75deb50ebb8f16f65b98"
+      "bytes": 9771,
+      "sha256": "8c27b1e13b453eb4c156c7d90b0b71ecea46292bf727c2d12d3a7de6dac675f7"
+    },
+    {
+      "path": "assets/js/case-reader.js",
+      "bytes": 13846,
+      "sha256": "d1831a9c26f4b92128c9c781324676184fde31e475c9de8ecece4557226016a3"
     },
     {
       "path": "assets/js/contact-model.js",
@@ -220,8 +219,8 @@
     },
     {
       "path": "assets/js/delivery-trace.js",
-      "bytes": 1482,
-      "sha256": "a37503f916bb4f745141c5defb4a05fe4382bb72a740e0a346a84d280d5cf4a1"
+      "bytes": 1878,
+      "sha256": "9e3d7d34502c910feca98eb3a83c8526e9dfc6cfc498bdbc313e5702d5104e40"
     },
     {
       "path": "assets/js/gallery-filter.js",
@@ -230,18 +229,18 @@
     },
     {
       "path": "assets/js/home.js",
-      "bytes": 6469,
-      "sha256": "0e68fda20571777aec4ad70d5a69b32bca4777c991453b9886764e5142f2c231"
+      "bytes": 6947,
+      "sha256": "cf871033eba0f2f1e5b74d6f5b00e32595b32934fa275f06408ff964292da8fe"
     },
     {
       "path": "assets/js/live-app.js",
-      "bytes": 4847,
-      "sha256": "b7cd4a2e2777a1f933b582643405b4273cdcad233a5e28eddaeb1497b7b702c0"
+      "bytes": 5676,
+      "sha256": "f9d97879243760d23134fd34663f711fd164a3e4646b22617feba0832f173901"
     },
     {
       "path": "assets/js/portfolio.js",
-      "bytes": 9173,
-      "sha256": "6b31bd3a5a867a1625b7c0db1d0b5fa3f63c8fc4741b8e03e992449bd3bef278"
+      "bytes": 9544,
+      "sha256": "342890353178c3128b8e8a62c1ee5dd4d76054bc849e56b7c5f492ad15a924b8"
     },
     {
       "path": "assets/js/project-previews.js",
@@ -339,104 +338,114 @@
       "sha256": "c86054bfb506c926e83f6a7b9cc56cb6b9b8b0966a6714fc783c988b8a416158"
     },
     {
-      "path": "downloads/documents/code-review-journal.docx",
-      "bytes": 33025,
-      "sha256": "7cfe76c4c19d4377c3d06375461bd98a0e955444eba134060494f8fc5b1687fe"
-    },
-    {
-      "path": "downloads/documents/contact-service-narrative.docx",
-      "bytes": 18789,
-      "sha256": "b95e0098b587bb4e2e628bd8bbddaf32e7084b8c6c051310baca376049f16e14"
-    },
-    {
-      "path": "downloads/documents/course-advisor-narrative.docx",
-      "bytes": 21634,
-      "sha256": "0efc24eb65633703d7475eb244d072a3b399e32cc82bbafb8a27a3eb36eafb39"
-    },
-    {
-      "path": "downloads/documents/enhancement-plan.docx",
-      "bytes": 17675,
-      "sha256": "9525ff10ef02bb2b3fb2c310c593b22373bfc400723956ed980c50ffe0e846db"
-    },
-    {
-      "path": "downloads/documents/mongodb-dashboard-narrative.docx",
-      "bytes": 19542,
-      "sha256": "bc57e1203ccf25472f750af524f0853ee3b534344069fdb284fb7255fcdbd7ff"
-    },
-    {
-      "path": "downloads/documents/professional-self-assessment.docx",
-      "bytes": 39774,
-      "sha256": "e45cb538cc546b8d83a3e3cab593ed229375f99f863b4be38b8cb3d2cf1174f2"
-    },
-    {
-      "path": "downloads/source/contact-service-source.zip",
-      "bytes": 294517,
-      "sha256": "c00ec8f21425082c58f99c26e02526a22f09e8c30a3e47baeb0064b6f9b8eae9"
-    },
-    {
-      "path": "downloads/source/course-advisor-source.zip",
-      "bytes": 795532,
-      "sha256": "7f4a1b63c6bf15efb352647f1588036e480e2746fe7ac57725a7e889afd0d2fd"
-    },
-    {
-      "path": "downloads/source/mongodb-dashboard-source.zip",
-      "bytes": 2619034,
-      "sha256": "9c13c754bcaf908c846a1492cabf19926f06c608e7773bd1f1f462d29728683c"
-    },
-    {
       "path": "index.html",
-      "bytes": 42080,
-      "sha256": "a94745763a209455345b5920b9898dc50c14915c4877c42c6635f4132019e557"
+      "bytes": 39769,
+      "sha256": "073f98c8b4fe23e3d4193841651798d527253a02736c34f20088270839eacde6"
     },
     {
       "path": "pages/aboutme.html",
-      "bytes": 8888,
-      "sha256": "6f583f16522c4d399dc4143b9b3fb8b28f6d43134024771bda4b14d9cf28ac7a"
+      "bytes": 5914,
+      "sha256": "748f85a0ba34f3bf2fe9e7cc90f9e704da0c8dce979cbbc19fc2d2431f456e48"
     },
     {
       "path": "pages/code-review.html",
-      "bytes": 113187,
-      "sha256": "26b5d09acc4c8dfeed309061ac987915dfc0d5c13f3cbe39bbd721bf916a6a9d"
+      "bytes": 110526,
+      "sha256": "040422f999c2b228ba3d776c1c9bb3016e55df8b3fbb7dd445e9a86985d9690c"
+    },
+    {
+      "path": "pages/contact-ownership.html",
+      "bytes": 93578,
+      "sha256": "a829cb0f39ab05d7cfce605ac1b7e4c6c09a2d66f7697dcd2efd1c50dc79811e"
     },
     {
       "path": "pages/contact-service.html",
-      "bytes": 87237,
-      "sha256": "2bf97281d9b4c462f7d24fda2b557c1113e49de34785de11e53ad12b766dc14a"
+      "bytes": 101688,
+      "sha256": "5462483affb15b248825772fc6292e563cbc5f8dab83c5e5faac1ad437639d74"
     },
     {
       "path": "pages/contact.html",
-      "bytes": 7828,
-      "sha256": "7933ffbe04f3c7362d06d46bed1741966d774eac65ac08533313a233b872e18f"
+      "bytes": 5134,
+      "sha256": "3c85610b2594bc89b76eb3773b335273e2ee060418f8a4708c94ac9def646749"
     },
     {
       "path": "pages/course-advisor.html",
-      "bytes": 76832,
-      "sha256": "2223147d70ef4629d8a63c37be7847d6013affa60adedb40fdc81b75f28ebfc4"
+      "bytes": 78159,
+      "sha256": "e2559d9096e5bc399ee8c55379b1aa6a15f4c8514e50afe2486e7df1e92de01e"
     },
     {
-      "path": "pages/downloads.html",
-      "bytes": 10707,
-      "sha256": "e7c468caeea7653df921efceefb65e3d0f3c6bc528bc823189a05dd4b5ad1a6c"
+      "path": "pages/dashboard-query.html",
+      "bytes": 61559,
+      "sha256": "99605a2cb235c494d94ba8027f97685104ba3cdae67df8a4a3807ec5252a3373"
     },
     {
       "path": "pages/mongodb-dashboard.html",
-      "bytes": 57189,
-      "sha256": "8e41263397b3cca5c663bc4ded458296a4bb9d95952c341fe51f0c9a444ecae2"
-    },
-    {
-      "path": "pages/outcomes.html",
-      "bytes": 9192,
-      "sha256": "acc86946e853fc4ed7f29f4d49954b610138b1c663f55c49d102c9485e0ceff9"
+      "bytes": 55703,
+      "sha256": "29b446405973017d4d7c54de9a259db10ff5c34158f463d1e504455821184548"
     },
     {
       "path": "pages/projects.html",
-      "bytes": 46864,
-      "sha256": "bf78bd265bcb8b6c73bf6b025413e08013f37fbfc735d4c1bea145d67e5bc099"
+      "bytes": 48854,
+      "sha256": "891e6892301833287c514ae807f8d8c4ce3f64c184d2c1173faa74933a067946"
     },
     {
       "path": "pages/voiceterm-delivery.html",
-      "bytes": 25693,
-      "sha256": "da71c2d2f797aa5c1de4a4cd3cdfa23d4dfa9a2432c9e8318d4af0a1cf513ab3"
+      "bytes": 38783,
+      "sha256": "2696317494e91e87269abea1e94f3ae2b5388fed08d6a66f9f0923165dec0201"
+    },
+    {
+      "path": "vendor/NOTICE.txt",
+      "bytes": 1082,
+      "sha256": "ed31e45b4514d4c491ad8f5cc324d27859d8bb8ed4cc84670c3b7eb55135db03"
+    },
+    {
+      "path": "vendor/dijkstra-dashboard/app.zip",
+      "bytes": 1041776,
+      "sha256": "019a4b9fe5232aec52a9775c50f301c56e0ce10fd123bde0de4ba6306b3d1f40"
+    },
+    {
+      "path": "vendor/dijkstra-dashboard/launcher.py",
+      "bytes": 3315,
+      "sha256": "860154202dc5494fd7388b5975e223f3353d092591d6409faae86f2b3d6145e8"
+    },
+    {
+      "path": "vendor/pyodide-qt/package.json",
+      "bytes": 3010,
+      "sha256": "81f7cf8ee62633854d610a040efe15d3f9e80cfc78fbc32426860419b8712924"
+    },
+    {
+      "path": "vendor/pyodide-qt/pyodide-lock.json",
+      "bytes": 177,
+      "sha256": "e211085fac31b65ea0820b5535967858739d85f5799d51bbdab9214071d88b3d"
+    },
+    {
+      "path": "vendor/pyodide-qt/pyodide.asm.js",
+      "bytes": 1365672,
+      "sha256": "155239592b419ce0c0d5ab46a045a633fe5f489a6c3825108080a8a2dd6d8319"
+    },
+    {
+      "path": "vendor/pyodide-qt/pyodide.asm.wasm",
+      "bytes": 33652901,
+      "sha256": "0ca4eaf54ec4b4795146c287b79b208c890d0ad00aa80a4572b7605ab24e1679"
+    },
+    {
+      "path": "vendor/pyodide-qt/pyodide.js",
+      "bytes": 18597,
+      "sha256": "4033f097b943785b1025635aa636eb633c275b70da7353dfccf26031c4b225a5"
+    },
+    {
+      "path": "vendor/pyodide-qt/pyodide.mjs",
+      "bytes": 17616,
+      "sha256": "df1139a96f0a05dbcdefc7bb51be0e73ed87262e3063071ae23e894613599c6f"
+    },
+    {
+      "path": "vendor/pyodide-qt/python_stdlib.zip",
+      "bytes": 2424832,
+      "sha256": "0cb66d417c3f89c658064921aa2909fc9703f27f89a9773cc4f4aca67288ce07"
+    },
+    {
+      "path": "vendor/pyodide-qt/test.html",
+      "bytes": 2415,
+      "sha256": "d7265b4d69330d8a501667f7babcb94a4e71334174df85e32328e67f241cc90b"
     }
   ]
 }

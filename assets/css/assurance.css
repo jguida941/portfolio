@@ -1,4 +1,4 @@
-/* Desktop Contact demonstration. Mobile has a separate, deferred design slice. */
+/* Responsive Contact demonstration. */
 .contact-example {
   padding-top: 40px;
 }
@@ -289,9 +289,26 @@
   line-height: 1.4;
 }
 .contact-lesson {
-  border-top: 1px solid var(--hairline);
-  padding: 16px 24px;
-  background: #222224;
+  border-bottom: 1px solid var(--hairline);
+  padding: 18px clamp(16px, 3vw, 24px) 6px;
+  background: #101d29;
+  scroll-margin-top: 72px;
+  overflow-wrap: anywhere;
+}
+.contact-lesson:focus-visible {
+  outline-offset: -3px;
+}
+.contact-lesson a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--action-ink);
+  font-size: 0.9375rem;
+  margin-right: 16px;
+}
+#contact-outcome,
+#contact-firstName {
+  scroll-margin-top: 76px;
 }
 .contact-lesson strong {
   display: block;
@@ -374,5 +391,75 @@
   }
   .contact-lab {
     overflow: visible;
+  }
+}
+
+@media (max-width: 820px) {
+  .contact-editor,
+  .contact-result-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact-original {
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .contact-value-phone,
+  .contact-value-address {
+    grid-column: auto;
+  }
+  .contact-results-heading,
+  .contact-lab-footer,
+  .contact-result-heading {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 540px) {
+  .contact-original,
+  .contact-form,
+  .contact-results,
+  .contact-result,
+  .contact-lab-footer {
+    padding: 16px;
+  }
+  .contact-actions .button {
+    width: 100%;
+    white-space: normal;
+    margin: 0;
+  }
+  .contact-inputs,
+  .contact-values {
+    gap: 12px;
+  }
+  .contact-preset {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .contact-value-phone,
+  .contact-value-address {
+    grid-column: 1/-1;
+  }
+  .contact-input:nth-child(n + 3),
+  .contact-result .contact-value-phone,
+  .contact-result .contact-value-address {
+    grid-column: 1/-1;
+  }
+  .contact-result-grid {
+    padding: 0;
+    gap: 0;
+  }
+  .contact-result + .contact-result {
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    padding: 16px;
+  }
+  .contact-result .contact-value-firstName,
+  .contact-result .contact-value-lastName {
+    min-height: auto;
+  }
+  .contact-reset {
+    width: 100%;
+  }
+  .contact-result-heading {
+    align-items: start;
   }
 }

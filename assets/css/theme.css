@@ -11,6 +11,13 @@
   --status-success: #30d158;
   --status-warning: #ff9f0a;
   --status-danger: #ff453a;
+  --type-label: 0.875rem;
+  --type-body: 1.0625rem;
+  --type-lede: 1.3125rem;
+  --measure: 66ch;
+  --shell: 1080px;
+  --control: 44px;
+  --filled-ink: #000000;
   --radius-panel: 14px;
   --radius-tile: 12px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;

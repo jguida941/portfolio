@@ -5,16 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Defensive copies protect stored contacts from changes through shared references. The update implementation was already correct; its regression test now detects an incorrect partial update that earlier inputs could hide."
+      content="The Java update already validated every field before writing. I kept the original test and added three cases that expose a faulty update that the first four missed."
     />
     <meta name="color-scheme" content="dark" />
-    <title>Contact Service | Justin Guida</title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=738f62763af0" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=a0d3c297e242" />
-    <script src="../assets/js/portfolio.js?v=6b31bd3a5a86" defer></script>
-    <link rel="stylesheet" href="../assets/css/assurance.css?v=ca71da100860" />
+    <title>Can a rejected edit still change a contact? | Justin Guida</title>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=2607b3b54217" />
+    <script src="../assets/js/portfolio.js?v=342890353178" defer></script>
+    <link rel="stylesheet" href="../assets/css/investigation.css?v=8dae870f5b95" />
+    <link rel="stylesheet" href="../assets/css/assurance.css?v=d69cd24b219c" />
     <script src="../assets/js/contact-model.js?v=edb760dce6a7" defer></script>
-    <script src="../assets/js/assurance.js?v=0eb6d2580210" defer></script>
+    <script src="../assets/js/assurance.js?v=8c27b1e13b45" defer></script>
+    <script src="../assets/js/case-reader.js?v=d1831a9c26f4" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -22,1198 +24,1058 @@
       <header class="topbar">
         <a class="wordmark" href="../index.html">Justin Guida</a>
         <nav class="primary-nav" aria-label="Primary navigation">
-          <a href="../index.html">Portfolio</a>
-          <a href="code-review.html">Code review</a>
-          <a href="outcomes.html">Outcomes</a>
-          <a href="downloads.html">Downloads</a>
-          <a href="projects.html">More work</a>
+          <a href="../index.html">Home</a>
+          <a href="code-review.html" aria-current="page"
+            ><span><span class="nav-detail">Engineering </span>Workbench</span></a
+          >
+          <a href="projects.html">Projects</a>
+          <a href="aboutme.html">About</a>
+          <a href="contact.html">Contact</a>
         </nav>
+        <a class="profile-link" href="https://github.com/jguida941"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
       </header>
       <main id="main">
-        <div class="breadcrumb"><a href="../index.html#artifacts">Portfolio</a> / Contact Service</div>
+        <div class="breadcrumb">
+          <a href="code-review.html#investigations">Engineering workbench</a> / Contact Service
+        </div>
         <header class="case-hero">
           <p class="eyebrow">
-            <strong>Contact Service</strong> &middot; Software design and engineering &middot; CS 320
+            <strong>Contact Service</strong> &middot; Test design &middot; Browser model and recorded Java
+            results
           </p>
-          <h1>Protecting stored contacts from outside changes.</h1>
+          <h1>Can a rejected edit still change a contact?</h1>
           <p class="lede">
-            Defensive copies protect stored contacts from changes through shared references. The update
-            implementation was already correct; its regression test now detects an incorrect partial update
-            that earlier inputs could hide.
+            The Java update already validated every field before writing. I kept the original test and added
+            three cases that expose a faulty update that the first four missed.
           </p>
           <p class="meta-line">Java 17 · Maven · JUnit 5 · JaCoCo · PIT</p>
           <div class="actions">
-            <a class="button primary" href="#example">Try the update</a
-            ><a class="button" href="#narrative">Read narrative</a>
+            <a class="button primary" href="#example"
+              >Try Jordan
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  d="M8 2v12m-5-5 5 5 5-5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  fill="none"
+                /></svg></a
+            ><a class="text-link" href="#source"
+              >Inspect source
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M8 2v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none" /></svg
+            ></a>
           </div>
         </header>
-        <nav class="section-nav" aria-label="Sections of this case study">
-          <a href="#example">Try it</a><a href="#overview">Problem</a><a href="#changes">Changes</a
-          ><a href="#evidence">Evidence</a><a href="#source">Source</a><a href="#learning">Learning</a
-          ><a href="#narrative">Narrative</a><a href="#resources">Resources</a>
+        <nav class="section-nav" aria-label="Sections of this investigation">
+          <a href="#example">Example</a><a href="#overview">Problem</a><a href="#source">Source</a
+          ><a href="#changes">Decision</a><a href="#evidence">Evidence</a>
         </nav>
-        <section class="case-section contact-example" id="example">
-          <p class="section-kicker">Try the idea</p>
-          <h2>Can a passing test hide a bug?</h2>
-          <p class="contact-intro">
-            Change a contact. If any new value is invalid, the whole update should be rejected. Nothing in the
-            original contact should change.
-          </p>
-          <div class="contact-lab" data-contact-lab>
-            <div class="contact-editor">
-              <aside class="contact-original" aria-labelledby="contact-original-title">
-                <h3 class="contact-step" id="contact-original-title"><span>01</span> Original contact</h3>
-                <dl class="contact-values">
-                  <div class="contact-value contact-value-firstName">
-                    <dt>First name</dt>
-                    <dd>Alex</dd>
+        <div class="investigation" data-investigation="contact-service">
+          <section class="case-section contact-example" id="example">
+            <p class="section-kicker">JavaScript model</p>
+            <h2>Which name survives a rejected edit?</h2>
+            <p class="contact-intro">
+              The stored name is Alex. A blank address should leave every field unchanged. Try a different
+              first name and see what gets saved.
+            </p>
+            <div class="contact-lab" data-contact-lab>
+              <div class="contact-lesson" tabindex="-1" data-contact-lesson hidden>
+                <div data-reader-result>
+                  <strong data-contact-lesson-title></strong>
+                  <p data-contact-lesson-copy></p>
+                </div>
+                <div>
+                  <a href="#contact-outcome">All saved fields ↓</a
+                  ><a href="#contact-firstName">Edit values ↓</a>
+                </div>
+              </div>
+              <div class="contact-editor">
+                <aside class="contact-original" aria-labelledby="contact-original-title">
+                  <h3 class="contact-step" id="contact-original-title"><span>01</span> Original contact</h3>
+                  <dl class="contact-values">
+                    <div class="contact-value contact-value-firstName">
+                      <dt>First name</dt>
+                      <dd>Alex</dd>
+                    </div>
+                    <div class="contact-value contact-value-lastName">
+                      <dt>Last name</dt>
+                      <dd>Morgan</dd>
+                    </div>
+                    <div class="contact-value contact-value-phone">
+                      <dt>Phone</dt>
+                      <dd>1234567890</dd>
+                    </div>
+                    <div class="contact-value contact-value-address">
+                      <dt>Address</dt>
+                      <dd>7622 Main Street</dd>
+                    </div>
+                  </dl>
+                  <p class="contact-start-note">Every run starts with this contact.</p>
+                </aside>
+                <form class="contact-form" data-contact-form novalidate autocomplete="off">
+                  <fieldset data-contact-fields disabled>
+                    <legend class="contact-sr">Proposed contact update</legend>
+                    <h3 class="contact-step"><span>02</span> Try an update</h3>
+                    <p class="contact-instruction" data-contact-hint>
+                      The same name and a blank address. An early change can hide in plain sight.
+                    </p>
+                    <div class="contact-inputs">
+                      <div class="contact-input">
+                        <label for="contact-firstName">First name</label
+                        ><input
+                          id="contact-firstName"
+                          data-contact-input="firstName"
+                          type="text"
+                          value="Alex"
+                          autocomplete="off"
+                          spellcheck="false"
+                        />
+                      </div>
+                      <div class="contact-input">
+                        <label for="contact-lastName">Last name</label
+                        ><input
+                          id="contact-lastName"
+                          data-contact-input="lastName"
+                          type="text"
+                          value="Morgan"
+                          autocomplete="off"
+                          spellcheck="false"
+                        />
+                      </div>
+                      <div class="contact-input">
+                        <label for="contact-phone">Phone</label
+                        ><input
+                          id="contact-phone"
+                          data-contact-input="phone"
+                          type="text"
+                          value="1234567890"
+                          autocomplete="off"
+                          spellcheck="false"
+                          inputmode="tel"
+                        />
+                      </div>
+                      <div class="contact-input">
+                        <label for="contact-address">Address</label
+                        ><input
+                          id="contact-address"
+                          data-contact-input="address"
+                          type="text"
+                          value=""
+                          autocomplete="off"
+                          spellcheck="false"
+                          placeholder="Leave blank to test rejection"
+                        />
+                      </div>
+                    </div>
+                    <div class="contact-actions">
+                      <label class="contact-preset"
+                        >Load an example
+                        <select data-contact-preset>
+                          <option value="earlier" selected>Original name · Alex</option>
+                          <option value="reveal">Different name · Jordan</option>
+                          <option value="valid">A valid update</option>
+                          <option value="custom" disabled hidden>Your own inputs</option>
+                        </select></label
+                      >
+                      <button type="submit" class="button primary" data-contact-run>
+                        Compare results <span aria-hidden="true">&rarr;</span>
+                      </button>
+                      <button type="button" class="contact-reset" data-contact-reset>Reset</button>
+                      <button type="button" class="case-reveal" data-contact-reveal>
+                        Try Jordan with a blank address →
+                      </button>
+                    </div>
+                  </fieldset>
+                </form>
+              </div>
+              <div class="contact-results" id="contact-outcome" data-contact-results>
+                <div class="contact-results-heading">
+                  <h3 class="contact-step"><span>03</span> What did each version keep?</h3>
+                  <p data-contact-run-summary hidden></p>
+                </div>
+                <div class="contact-empty" data-contact-empty>
+                  <span class="contact-empty-symbol" aria-hidden="true">&harr;</span>
+                  <div>
+                    <strong data-contact-empty-title>Run the update to compare.</strong>
+                    <p data-contact-empty-copy>
+                      Both versions receive the same inputs. Watch what happens to the stored contact.
+                    </p>
                   </div>
-                  <div class="contact-value contact-value-lastName">
-                    <dt>Last name</dt>
-                    <dd>Morgan</dd>
+                </div>
+                <div class="contact-result-grid" data-contact-result-grid hidden>
+                  <article
+                    class="contact-result"
+                    data-contact-result="correct"
+                    aria-labelledby="contact-correct-title"
+                  >
+                    <div class="contact-result-heading">
+                      <h4 id="contact-correct-title">Working implementation</h4>
+                      <p data-contact-verdict></p>
+                    </div>
+                    <dl class="contact-values" data-contact-values></dl>
+                  </article>
+                  <article
+                    class="contact-result"
+                    data-contact-result="incorrect"
+                    aria-labelledby="contact-incorrect-title"
+                  >
+                    <div class="contact-result-heading">
+                      <h4 id="contact-incorrect-title">Deliberately faulty variant</h4>
+                      <p data-contact-verdict></p>
+                    </div>
+                    <dl class="contact-values" data-contact-values></dl>
+                  </article>
+                </div>
+              </div>
+              <div class="contact-lab-footer">
+                <p>Illustrative contact. JavaScript runs locally. Your entries stay on this page.</p>
+                <a href="#contact-technical-evidence">Java implementation and evidence</a>
+              </div>
+              <p class="contact-fallback" data-contact-fallback>
+                Enable JavaScript to try your own inputs. With a blank address, both variants reject the edit.
+                When Alex stays Alex, the early write is invisible. With Jordan, only the working version
+                preserves Alex. The Java record below uses its own inputs.
+              </p>
+              <p
+                class="contact-sr"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                data-contact-announcement
+              ></p>
+              <script type="application/json" data-contact-config>
+                {
+                  "title": "Which name survives a rejected edit?",
+                  "intro": "The stored name is Alex. A blank address should leave every field unchanged. Try a different first name and see what gets saved.",
+                  "initial": {
+                    "firstName": "Alex",
+                    "lastName": "Morgan",
+                    "phone": "1234567890",
+                    "address": "7622 Main Street"
+                  },
+                  "fields": [
+                    { "key": "firstName", "label": "First name" },
+                    { "key": "lastName", "label": "Last name" },
+                    { "key": "phone", "label": "Phone" },
+                    { "key": "address", "label": "Address" }
+                  ],
+                  "defaultPreset": "earlier",
+                  "presets": [
+                    {
+                      "id": "earlier",
+                      "label": "Original name \u00b7 Alex",
+                      "hint": "The same name and a blank address. An early change can hide in plain sight.",
+                      "values": {
+                        "firstName": "Alex",
+                        "lastName": "Morgan",
+                        "phone": "1234567890",
+                        "address": ""
+                      }
+                    },
+                    {
+                      "id": "reveal",
+                      "label": "Different name \u00b7 Jordan",
+                      "hint": "A different first name and a blank address. Will the old name survive?",
+                      "values": {
+                        "firstName": "Jordan",
+                        "lastName": "Morgan",
+                        "phone": "1234567890",
+                        "address": ""
+                      }
+                    },
+                    {
+                      "id": "valid",
+                      "label": "A valid update",
+                      "hint": "Every value is valid. Both versions should save the whole update.",
+                      "values": {
+                        "firstName": "Jordan",
+                        "lastName": "Lee",
+                        "phone": "0987654321",
+                        "address": "1 Other Road"
+                      }
+                    }
+                  ]
+                }
+              </script>
+            </div>
+            <div class="review-trail">
+              <a class="button" href="#source" data-follow>Review code<span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#evidence">Evidence and limits</a
+              ><span class="selected-name" data-selected hidden></span>
+            </div>
+            <details class="complete-comparison" id="contact-technical-evidence">
+              <summary>
+                View Java implementation and test evidence
+                <span class="minor">Recorded cases, source, and limits</span>
+              </summary>
+              <div class="contact-technical-intro">
+                <p>
+                  The editable example above runs JavaScript using illustrative contact names. The records
+                  below are the original Java comparison, with its original inputs. The working update was
+                  already correct. I created the deliberately faulty version to check what the tests could
+                  detect.
+                </p>
+                <p>
+                  The earlier test already checked both rejection and unchanged state. Its valid proposed
+                  values equaled the stored values, so premature assignments left no visible difference. I
+                  kept the original test and added three cases that expose those assignments.
+                </p>
+                <div class="contact-technical-links">
+                  <a href="#source">Read the Java source</a><a href="#evidence">Evidence and limits</a>
+                </div>
+              </div>
+              <div class="compare">
+                <p class="minor">The stored contact before every case:</p>
+                <dl class="record">
+                  <div>
+                    <dt>firstName</dt>
+                    <dd>firstName</dd>
                   </div>
-                  <div class="contact-value contact-value-phone">
-                    <dt>Phone</dt>
+                  <div>
+                    <dt>lastName</dt>
+                    <dd>lastName</dd>
+                  </div>
+                  <div>
+                    <dt>phone</dt>
                     <dd>1234567890</dd>
                   </div>
-                  <div class="contact-value contact-value-address">
-                    <dt>Address</dt>
+                  <div>
+                    <dt>address</dt>
                     <dd>7622 Main Street</dd>
                   </div>
                 </dl>
-                <p class="contact-start-note">Every run starts with this contact.</p>
-              </aside>
-              <form class="contact-form" data-contact-form novalidate autocomplete="off">
-                <fieldset data-contact-fields disabled>
-                  <legend class="contact-sr">Proposed contact update</legend>
-                  <h3 class="contact-step"><span>02</span> Try an update</h3>
-                  <p class="contact-instruction" data-contact-hint>
-                    A different first name and a blank address. Will the old name survive?
-                  </p>
-                  <div class="contact-inputs">
-                    <div class="contact-input">
-                      <label for="contact-firstName">First name</label
-                      ><input
-                        id="contact-firstName"
-                        data-contact-input="firstName"
-                        type="text"
-                        value="Jordan"
-                        autocomplete="off"
-                        spellcheck="false"
-                      />
-                    </div>
-                    <div class="contact-input">
-                      <label for="contact-lastName">Last name</label
-                      ><input
-                        id="contact-lastName"
-                        data-contact-input="lastName"
-                        type="text"
-                        value="Morgan"
-                        autocomplete="off"
-                        spellcheck="false"
-                      />
-                    </div>
-                    <div class="contact-input">
-                      <label for="contact-phone">Phone</label
-                      ><input
-                        id="contact-phone"
-                        data-contact-input="phone"
-                        type="text"
-                        value="1234567890"
-                        autocomplete="off"
-                        spellcheck="false"
-                        inputmode="tel"
-                      />
-                    </div>
-                    <div class="contact-input">
-                      <label for="contact-address">Address</label
-                      ><input
-                        id="contact-address"
-                        data-contact-input="address"
-                        type="text"
-                        value=""
-                        autocomplete="off"
-                        spellcheck="false"
-                        placeholder="Leave blank to test rejection"
-                      />
-                    </div>
-                  </div>
-                  <div class="contact-actions">
-                    <label class="contact-preset"
-                      >Load an example
-                      <select data-contact-preset>
-                        <option value="reveal" selected>Reveal the bug</option>
-                        <option value="earlier">Test that misses it</option>
-                        <option value="valid">A valid update</option>
-                        <option value="custom" disabled hidden>Your own inputs</option>
-                      </select></label
-                    >
-                    <button type="submit" class="button primary" data-contact-run>
-                      Run both implementations <span aria-hidden="true">&rarr;</span>
-                    </button>
-                    <button type="button" class="contact-reset" data-contact-reset>Reset</button>
-                  </div>
+                <fieldset class="compare-switch">
+                  <legend>Choose the test inputs</legend>
+                  <label
+                    ><input type="radio" name="compare-inputs" value="earlier" checked /> Original four
+                    cases</label
+                  ><label
+                    ><input type="radio" name="compare-inputs" value="strengthened" /> Three added
+                    cases</label
+                  >
                 </fieldset>
-              </form>
-            </div>
-            <div class="contact-results" data-contact-results>
-              <div class="contact-results-heading">
-                <h3 class="contact-step"><span>03</span> What did each version keep?</h3>
-                <p data-contact-run-summary hidden></p>
-              </div>
-              <div class="contact-empty" data-contact-empty>
-                <span class="contact-empty-symbol" aria-hidden="true">&harr;</span>
-                <div>
-                  <strong data-contact-empty-title>Run the update to compare.</strong>
-                  <p data-contact-empty-copy>
-                    Both versions receive the same inputs. Watch what happens to the stored contact.
+                <div class="compare-panel" data-inputs="earlier">
+                  <h3>Original four cases</h3>
+                  <p>
+                    Every valid value proposed here is the value already stored. Assigning it early changes
+                    nothing, so a rejected update looks the same whether the fields were assigned one at a
+                    time or not at all.
+                  </p>
+                  <table class="result-table compare-table">
+                    <caption>
+                      Inputs of
+                      <code>testUpdateRejectsInvalidValuesAtomically</code>
+                      in the Java test file.
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Case</th>
+                        <th scope="col">Proposed update</th>
+                        <th scope="col">
+                          Working update leaves<span>Validates every value first, then assigns.</span>
+                        </th>
+                        <th scope="col">
+                          Faulty example leaves<span
+                            >Assigns one field at a time. Created solely for this comparison.</span
+                          >
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Case 1</th>
+                        <td data-label="Proposed update">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>
+                                <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>lastName <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>1234567890 <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>7622 Main Street <span class="flag">same as stored</span></dd>
+                            </div>
+                          </dl>
+                          <p class="minor">Rejected with: firstName must not be null or blank</p>
+                        </td>
+                        <td data-label="Working update leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                        <td data-label="Faulty example leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Case 2</th>
+                        <td data-label="Proposed update">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>firstName <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>
+                                <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>1234567890 <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>7622 Main Street <span class="flag">same as stored</span></dd>
+                            </div>
+                          </dl>
+                          <p class="minor">Rejected with: lastName must not be null or blank</p>
+                        </td>
+                        <td data-label="Working update leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                        <td data-label="Faulty example leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Case 3</th>
+                        <td data-label="Proposed update">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>firstName <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>lastName <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>12345abcde <span class="flag danger">rejected</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>7622 Main Street <span class="flag">same as stored</span></dd>
+                            </div>
+                          </dl>
+                          <p class="minor">Rejected with: phone must only contain digits 0-9</p>
+                        </td>
+                        <td data-label="Working update leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                        <td data-label="Faulty example leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Case 4</th>
+                        <td data-label="Proposed update">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>firstName <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>lastName <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>1234567890 <span class="flag">same as stored</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>
+                                <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
+                              </dd>
+                            </div>
+                          </dl>
+                          <p class="minor">Rejected with: address must not be null or blank</p>
+                        </td>
+                        <td data-label="Working update leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                        <td data-label="Faulty example leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p class="compare-verdict">
+                    With these inputs both versions pass every case. The check cannot tell them apart.
+                  </p>
+                </div>
+                <div class="compare-panel" data-inputs="strengthened">
+                  <h3>Three added cases</h3>
+                  <p>
+                    The valid values proposed before the invalid one now differ from what is stored. If any of
+                    them is assigned before the update is rejected, the stored record shows it.
+                  </p>
+                  <table class="result-table compare-table">
+                    <caption>
+                      Inputs of
+                      <code>testRejectedUpdateDoesNotAssignEarlierValues</code>
+                      in the Java test file.
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Case</th>
+                        <th scope="col">Proposed update</th>
+                        <th scope="col">
+                          Working update leaves<span>Validates every value first, then assigns.</span>
+                        </th>
+                        <th scope="col">
+                          Faulty example leaves<span
+                            >Assigns one field at a time. Created solely for this comparison.</span
+                          >
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Case 1</th>
+                        <td data-label="Proposed update">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>Alice <span class="flag accent">different</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>
+                                <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>0987654321 <span class="flag accent">different</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>1 Other Road <span class="flag accent">different</span></dd>
+                            </div>
+                          </dl>
+                          <p class="minor">Rejected with: lastName must not be null or blank</p>
+                        </td>
+                        <td data-label="Working update leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                        <td data-label="Faulty example leaves">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>Alice <span class="flag danger">changed</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>lastName</dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>1234567890</dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>7622 Main Street</dd>
+                            </div>
+                          </dl>
+                          <p class="check fail">Check fails</p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Case 2</th>
+                        <td data-label="Proposed update">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>Alice <span class="flag accent">different</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>Smith <span class="flag accent">different</span></dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>12345abcde <span class="flag danger">rejected</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>1 Other Road <span class="flag accent">different</span></dd>
+                            </div>
+                          </dl>
+                          <p class="minor">Rejected with: phone must only contain digits 0-9</p>
+                        </td>
+                        <td data-label="Working update leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                        <td data-label="Faulty example leaves">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>Alice <span class="flag danger">changed</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>Smith <span class="flag danger">changed</span></dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>1234567890</dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>7622 Main Street</dd>
+                            </div>
+                          </dl>
+                          <p class="check fail">Check fails</p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Case 3</th>
+                        <td data-label="Proposed update">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>Alice <span class="flag accent">different</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>Smith <span class="flag accent">different</span></dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>0987654321 <span class="flag accent">different</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>
+                                <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
+                              </dd>
+                            </div>
+                          </dl>
+                          <p class="minor">Rejected with: address must not be null or blank</p>
+                        </td>
+                        <td data-label="Working update leaves">
+                          <p>Stored contact unchanged.</p>
+                          <p class="check pass">Check passes</p>
+                        </td>
+                        <td data-label="Faulty example leaves">
+                          <dl class="record">
+                            <div>
+                              <dt>firstName</dt>
+                              <dd>Alice <span class="flag danger">changed</span></dd>
+                            </div>
+                            <div>
+                              <dt>lastName</dt>
+                              <dd>Smith <span class="flag danger">changed</span></dd>
+                            </div>
+                            <div>
+                              <dt>phone</dt>
+                              <dd>0987654321 <span class="flag danger">changed</span></dd>
+                            </div>
+                            <div>
+                              <dt>address</dt>
+                              <dd>7622 Main Street</dd>
+                            </div>
+                          </dl>
+                          <p class="check fail">Check fails</p>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p class="compare-verdict">
+                    With these inputs the original update still passes every case and the incorrect one fails
+                    every case.
                   </p>
                 </div>
               </div>
-              <div class="contact-result-grid" data-contact-result-grid hidden>
-                <article
-                  class="contact-result"
-                  data-contact-result="correct"
-                  aria-labelledby="contact-correct-title"
+              <p class="minor">
+                Recorded December 13, 2026 with a Java driver on JDK 21, using the actual Contact class and a
+                faulty variant. The project targets Java 17. The interactive form runs JavaScript.
+              </p>
+            </details>
+          </section>
+          <section class="case-section" id="overview">
+            <div class="problem">
+              <div>
+                <h2>The problem</h2>
+                <p>
+                  An in-memory Java service that creates, updates, and deletes contacts by ID, with field
+                  validation and automated quality checks.
+                </p>
+                <p>
+                  Rejecting a blank address should leave all the stored values intact. The original test
+                  checked the error and the saved contact, but a premature write could put back exactly the
+                  same value.
+                </p>
+              </div>
+              <div class="guarantee">
+                <p class="section-kicker">The intended guarantee</p>
+                <p>
+                  A rejected edit must leave the contact unchanged. A useful test must also fail for a
+                  plausible implementation that changes it.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section class="case-section" id="source">
+            <div class="case-reader" data-initial="earlier" data-revealing="reveal" data-start="example">
+              <div class="reader-head">
+                <h2>Review the code and tests</h2>
+                <a class="text-link" href="#example">Back to example ↑</a>
+              </div>
+              <p class="reading-context" data-context aria-live="polite" aria-atomic="true" hidden></p>
+              <div class="reader-controls" hidden>
+                <div class="reader-switch" role="group" aria-label="Inspect the selected example">
+                  <button type="button" data-read="code">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="m6 5-5 5 5 5m8-10 5 5-5 5M12 2 8 18" /></svg
+                    >Code
+                  </button>
+                  <button type="button" data-read="compare">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <rect x="2" y="3" width="16" height="14" rx="2" />
+                      <path d="M10 3v14" /></svg
+                    >Compare
+                  </button>
+                  <button type="button" data-read="test">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <circle cx="10" cy="10" r="8" />
+                      <path d="m6 10 3 3 5-6" /></svg
+                    >Test
+                  </button>
+                </div>
+                <label class="file-choice"
+                  >Excerpt<select data-file>
+                    <option value="validate">Validate · 120–128</option>
+                    <option value="early">Early · 120–123</option>
+                    <option value="same">Same · 176–183</option>
+                    <option value="different">Different · 213–219</option>
+                    <option value="assertions">Assertions · 235–243</option>
+                    <option value="valid-test">Valid test · 132–147</option>
+                    <option value="original-assertions">Original assertions · 196–206</option>
+                  </select></label
                 >
-                  <div class="contact-result-heading">
-                    <h4 id="contact-correct-title">Correct implementation</h4>
-                    <p data-contact-verdict></p>
-                  </div>
-                  <dl class="contact-values" data-contact-values></dl>
+              </div>
+              <div class="source-focus-list">
+                <article
+                  class="source-focus"
+                  id="read-validate"
+                  data-code="validate"
+                  data-first="120"
+                  data-marks="123 125"
+                >
+                  <h3>Contact.java · Enhanced · 120–128</h3>
+                  <p>
+                    The working method validates the address before the first write. This behavior was already
+                    present.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Contact.java · Enhanced · 120–128"
+                  ><code>final String validatedFirst = validateAndTrimText(newFirstName, &quot;firstName&quot;, NAME_MAX_LENGTH);
+final String validatedLast = validateAndTrimText(newLastName, &quot;lastName&quot;, NAME_MAX_LENGTH);
+final String validatedPhone = validatePhoneNumber(newPhone);
+final String validatedAddress = validateAndTrimText(newAddress, &quot;address&quot;, ADDRESS_MAX_LENGTH);
+
+this.firstName = validatedFirst;
+this.lastName = validatedLast;
+this.phone = validatedPhone;
+this.address = validatedAddress;</code></pre>
                 </article>
                 <article
-                  class="contact-result"
-                  data-contact-result="incorrect"
-                  aria-labelledby="contact-incorrect-title"
+                  class="source-focus"
+                  id="read-early"
+                  data-code="early"
+                  data-first="120"
+                  data-marks="120 123"
                 >
-                  <div class="contact-result-heading">
-                    <h4 id="contact-incorrect-title">Incorrect implementation</h4>
-                    <p data-contact-verdict></p>
-                  </div>
-                  <dl class="contact-values" data-contact-values></dl>
+                  <h3>Contact.java · Deliberate fault · 120–123</h3>
+                  <p>
+                    This deliberately faulty Java example writes the first name before it checks the address.
+                    It was created for the comparison.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Contact.java · Deliberate fault · 120–123"
+                  ><code>setFirstName(newFirstName);
+setLastName(newLastName);
+setPhone(newPhone);
+setAddress(newAddress);</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-same"
+                  data-code="same"
+                  data-first="176"
+                  data-marks="181"
+                >
+                  <h3>ContactTest.java · Original · 176–183</h3>
+                  <p>
+                    The original blank-address input reuses every stored value before the rejected field. Look
+                    at what the test checks after the exception.
+                  </p>
+                  <a href="#read-original-assertions" data-more="original-assertions"
+                    >See Original assertions · 196–206 →</a
+                  >
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="ContactTest.java · Original · 176–183"
+                  ><code>private static Stream&lt;Arguments&gt; invalidUpdateValues() {
+    return Stream.of(
+            Arguments.of(&quot; &quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;, &quot;firstName must not be null or blank&quot;),
+            Arguments.of(&quot;firstName&quot;, &quot; &quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;, &quot;lastName must not be null or blank&quot;),
+            Arguments.of(&quot;firstName&quot;, &quot;lastName&quot;, &quot;12345abcde&quot;, &quot;7622 Main Street&quot;, &quot;phone must only contain digits 0-9&quot;),
+            Arguments.of(&quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot; &quot;, &quot;address must not be null or blank&quot;)
+    );
+}</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-different"
+                  data-code="different"
+                  data-first="213"
+                  data-marks="215 216 217"
+                >
+                  <h3>ContactTest.java · Enhanced · 213–219</h3>
+                  <p>
+                    I kept the original test and added these three cases. The highlighted case supplies a
+                    blank address, just like Jordan’s edit. The Java test uses Alice and also changes the last
+                    name and phone.
+                  </p>
+                  <a href="#read-assertions" data-more="assertions">See Assertions · 235–243 →</a>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="ContactTest.java · Enhanced · 213–219"
+                  ><code>private static Stream&lt;Arguments&gt; invalidLaterUpdateValues() {
+    return Stream.of(
+            Arguments.of(&quot;Alice&quot;, &quot; &quot;, &quot;0987654321&quot;, &quot;1 Other Road&quot;, &quot;lastName must not be null or blank&quot;),
+            Arguments.of(&quot;Alice&quot;, &quot;Smith&quot;, &quot;12345abcde&quot;, &quot;1 Other Road&quot;, &quot;phone must only contain digits 0-9&quot;),
+            Arguments.of(&quot;Alice&quot;, &quot;Smith&quot;, &quot;0987654321&quot;, &quot; &quot;, &quot;address must not be null or blank&quot;)
+    );
+}</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-assertions"
+                  data-code="assertions"
+                  data-first="235"
+                  data-marks="239 240 241 242 243"
+                >
+                  <h3>ContactTest.java · Enhanced · 235–243</h3>
+                  <p>
+                    For a later rejection, the Java test checks every saved field. A premature write of Alice
+                    would fail the first-name assertion. Arbitrary entries run only in the browser.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="ContactTest.java · Enhanced · 235–243"
+                  ><code>assertThatThrownBy(() -&gt; contact.update(newFirst, newLast, newPhone, newAddress))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage(expectedMessage);
+
+assertThat(contact)
+        .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+        .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+        .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+        .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-valid-test"
+                  data-code="valid-test"
+                  data-first="132"
+                  data-marks="141 144 145 146 147"
+                >
+                  <h3>ContactServiceTest.java · Enhanced · 132–147</h3>
+                  <p>
+                    This service test checks success and all four saved fields after a valid edit. It uses
+                    Sebastian. The browser preset uses Jordan and has its own Java comparison.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="ContactServiceTest.java · Enhanced · 132–147"
+                  ><code>boolean updated = contactService.updateContact(
+        &quot;100&quot;,
+        &quot;Sebastian&quot;,
+        &quot;Walker&quot;,
+        &quot;0987654321&quot;,
+        &quot;1234 Test Street&quot;
+);
+
+// updateContact(...) should report success
+assertThat(updated).isTrue();
+
+assertThat(contactService.getDatabase().get(&quot;100&quot;))
+        .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;Sebastian&quot;)
+        .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Walker&quot;)
+        .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;0987654321&quot;)
+        .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;1234 Test Street&quot;);</code></pre>
+                </article>
+                <article
+                  class="source-focus"
+                  id="read-original-assertions"
+                  data-code="original-assertions"
+                  data-first="196"
+                  data-marks="203 204 205 206"
+                >
+                  <h3>ContactTest.java · Original · 196–206</h3>
+                  <p>
+                    The original test already checked the saved name. Writing that same name too early would
+                    pass this check.
+                  </p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="ContactTest.java · Original · 196–206"
+                  ><code>Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+
+assertThatThrownBy(() -&gt; contact.update(newFirst, newLast, newPhone, newAddress))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage(expectedMessage);
+
+assertThat(contact)
+        .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+        .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+        .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+        .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);</code></pre>
                 </article>
               </div>
-              <div class="contact-lesson" data-contact-lesson hidden>
-                <strong data-contact-lesson-title></strong>
-                <p data-contact-lesson-copy></p>
+              <div class="line-controls" hidden>
+                <button type="button" data-step="-1" aria-label="Previous highlighted line">↑</button>
+                <output data-position></output
+                ><button type="button" data-step="1" aria-label="Next highlighted line">↓</button>
+                <a class="text-link" href="#source" data-permalink>Link to line</a>
+              </div>
+              <div class="reader-challenge" id="challenge">
+                <div class="reader-head">
+                  <h3>Challenge the decision</h3>
+                  <a class="text-link" href="#evidence">View evidence ↓</a>
+                </div>
+                <div class="challenge-list">
+                  <div
+                    class="review-path"
+                    data-path="earlier"
+                    data-main="validate"
+                    data-compare="early"
+                    data-test="same"
+                    data-test-line="181"
+                    data-proof="java-update"
+                  >
+                    <p class="review-ask">
+                      <strong>Original name · Alex</strong>
+                      <span>Can the stored name reveal a premature write?</span>
+                    </p>
+                    <p class="review-reason">
+                      Writing Alex over Alex leaves an identical record. Change the proposed name and repeat
+                      the rejection.
+                    </p>
+                    <a class="text-link" href="#example" data-try="reveal">Try Different name · Jordan →</a>
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="reveal"
+                    data-main="validate"
+                    data-compare="early"
+                    data-test="different"
+                    data-test-line="217"
+                    data-proof="java-update"
+                  >
+                    <p class="review-ask">
+                      <strong>Different name · Jordan</strong>
+                      <span>Would checking only the exception catch it?</span>
+                    </p>
+                    <p class="review-reason">
+                      Both reject the blank address. Inspect the saved name after the error to distinguish the
+                      two. Then check a valid update.
+                    </p>
+                    <a class="text-link" href="#example" data-try="valid">Try A valid update →</a>
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="valid"
+                    data-main="validate"
+                    data-compare="early"
+                    data-test="valid-test"
+                    data-test-line="144"
+                    data-proof="model-parity"
+                  >
+                    <p class="review-ask">
+                      <strong>A valid update</strong>
+                      <span>Could the method simply refuse every change?</span>
+                    </p>
+                    <p class="review-reason">
+                      A valid update has to save every new field. Preserving the original on failure is only
+                      half the requirement.
+                    </p>
+                    <a class="text-link" href="#example" data-try="reveal">Try Different name · Jordan →</a>
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="custom"
+                    data-main="validate"
+                    data-compare="early"
+                    data-test="assertions"
+                    data-test-line="240"
+                    data-proof="model-parity"
+                  >
+                    <p class="review-ask">
+                      <strong>Your own inputs</strong> <span>What makes an early write visible?</span>
+                    </p>
+                    <p class="review-reason">
+                      Your input runs in the browser. The Java test illustrates a rejected edit. For a
+                      successful edit, use the valid preset to inspect a separate service test.
+                    </p>
+                    <a class="text-link" href="#example" data-try="valid">Try A valid update →</a>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="contact-lab-footer">
-              <p>Illustrative contact. Runs locally in JavaScript; entered values stay in this page.</p>
-              <a href="#contact-technical-evidence">Java implementation and evidence</a>
+            <div class="case-return">
+              <a class="text-link" href="code-review.html#tests">Inspect ContactTest.java →</a
+              ><a class="text-link" href="code-review.html#contact">Step through update() →</a>
             </div>
-            <p class="contact-fallback" data-contact-fallback>
-              Enable JavaScript to try your own inputs. The recorded Java evidence below remains available.
-            </p>
-            <p
-              class="contact-sr"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-              data-contact-announcement
-            ></p>
-            <script type="application/json" data-contact-config>
-              {
-                "title": "Can a passing test hide a bug?",
-                "intro": "Change a contact. If any new value is invalid, the whole update should be rejected. Nothing in the original contact should change.",
-                "initial": {
-                  "firstName": "Alex",
-                  "lastName": "Morgan",
-                  "phone": "1234567890",
-                  "address": "7622 Main Street"
-                },
-                "fields": [
-                  { "key": "firstName", "label": "First name" },
-                  { "key": "lastName", "label": "Last name" },
-                  { "key": "phone", "label": "Phone" },
-                  { "key": "address", "label": "Address" }
-                ],
-                "defaultPreset": "reveal",
-                "presets": [
-                  {
-                    "id": "reveal",
-                    "label": "Reveal the bug",
-                    "hint": "A different first name and a blank address. Will the old name survive?",
-                    "values": {
-                      "firstName": "Jordan",
-                      "lastName": "Morgan",
-                      "phone": "1234567890",
-                      "address": ""
-                    }
-                  },
-                  {
-                    "id": "earlier",
-                    "label": "Test that misses it",
-                    "hint": "The same name and a blank address. An early change can hide in plain sight.",
-                    "values": {
-                      "firstName": "Alex",
-                      "lastName": "Morgan",
-                      "phone": "1234567890",
-                      "address": ""
-                    }
-                  },
-                  {
-                    "id": "valid",
-                    "label": "A valid update",
-                    "hint": "Every value is valid. Both versions should save the whole update.",
-                    "values": {
-                      "firstName": "Jordan",
-                      "lastName": "Lee",
-                      "phone": "0987654321",
-                      "address": "1 Other Road"
-                    }
-                  }
-                ]
-              }
-            </script>
-          </div>
-          <details class="complete-comparison" id="contact-technical-evidence">
-            <summary>
-              View Java implementation and test evidence
-              <span class="minor">Recorded cases, source, and limits</span>
-            </summary>
-            <div class="contact-technical-intro">
-              <p>
-                The editable example above runs JavaScript using illustrative contact names. The records below
-                are the original Java comparison, with its original inputs. The submitted update was already
-                correct; the deliberately incorrect version was created to check what the tests could detect
-                and was never part of the submission.
-              </p>
-              <p>
-                The earlier test already checked both rejection and unchanged state. Its valid proposed values
-                equaled the stored values, so premature assignments left no visible difference. Stronger
-                inputs exposed those assignments.
-              </p>
-              <div class="contact-technical-links">
-                <a href="#source">Read the Java source</a><a href="#evidence">Evidence and limits</a>
-              </div>
-            </div>
-            <div class="compare">
-              <p class="minor">The stored contact before every case:</p>
-              <dl class="record">
-                <div>
-                  <dt>firstName</dt>
-                  <dd>firstName</dd>
-                </div>
-                <div>
-                  <dt>lastName</dt>
-                  <dd>lastName</dd>
-                </div>
-                <div>
-                  <dt>phone</dt>
-                  <dd>1234567890</dd>
-                </div>
-                <div>
-                  <dt>address</dt>
-                  <dd>7622 Main Street</dd>
-                </div>
-              </dl>
-              <fieldset class="compare-switch">
-                <legend>Choose the test inputs</legend>
-                <label
-                  ><input type="radio" name="compare-inputs" value="earlier" checked /> Earlier test
-                  inputs</label
-                ><label
-                  ><input type="radio" name="compare-inputs" value="strengthened" /> Strengthened test
-                  inputs</label
-                >
-              </fieldset>
-              <div class="compare-panel" data-inputs="earlier">
-                <h3>Earlier test inputs</h3>
-                <p>
-                  Every valid value proposed here is the value already stored. Assigning it early changes
-                  nothing, so a rejected update looks the same whether the fields were assigned one at a time
-                  or not at all.
-                </p>
-                <table class="result-table compare-table">
-                  <caption>
-                    Inputs of
-                    <code>testUpdateRejectsInvalidValuesAtomically</code>
-                    in the submitted test file.
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Case</th>
-                      <th scope="col">Proposed update</th>
-                      <th scope="col">
-                        Submitted update leaves<span>Validates every value first, then assigns.</span>
-                      </th>
-                      <th scope="col">
-                        Incorrect update leaves<span
-                          >Assigns one field at a time. Made for this comparison; never part of the
-                          submission.</span
-                        >
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Case 1</th>
-                      <td data-label="Proposed update">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>
-                              <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>lastName <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>1234567890 <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>7622 Main Street <span class="flag">same as stored</span></dd>
-                          </div>
-                        </dl>
-                        <p class="minor">Rejected with: firstName must not be null or blank</p>
-                      </td>
-                      <td data-label="Submitted update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                      <td data-label="Incorrect update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Case 2</th>
-                      <td data-label="Proposed update">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>firstName <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>
-                              <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>1234567890 <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>7622 Main Street <span class="flag">same as stored</span></dd>
-                          </div>
-                        </dl>
-                        <p class="minor">Rejected with: lastName must not be null or blank</p>
-                      </td>
-                      <td data-label="Submitted update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                      <td data-label="Incorrect update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Case 3</th>
-                      <td data-label="Proposed update">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>firstName <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>lastName <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>12345abcde <span class="flag danger">rejected</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>7622 Main Street <span class="flag">same as stored</span></dd>
-                          </div>
-                        </dl>
-                        <p class="minor">Rejected with: phone must only contain digits 0-9</p>
-                      </td>
-                      <td data-label="Submitted update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                      <td data-label="Incorrect update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Case 4</th>
-                      <td data-label="Proposed update">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>firstName <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>lastName <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>1234567890 <span class="flag">same as stored</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>
-                              <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
-                            </dd>
-                          </div>
-                        </dl>
-                        <p class="minor">Rejected with: address must not be null or blank</p>
-                      </td>
-                      <td data-label="Submitted update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                      <td data-label="Incorrect update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p class="compare-verdict">
-                  With these inputs both versions pass every case. The check cannot tell them apart.
-                </p>
-              </div>
-              <div class="compare-panel" data-inputs="strengthened">
-                <h3>Strengthened test inputs</h3>
-                <p>
-                  The valid values proposed before the invalid one now differ from what is stored. If any of
-                  them is assigned before the update is rejected, the stored record shows it.
-                </p>
-                <table class="result-table compare-table">
-                  <caption>
-                    Inputs of
-                    <code>testRejectedUpdateDoesNotAssignEarlierValues</code>
-                    in the submitted test file.
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Case</th>
-                      <th scope="col">Proposed update</th>
-                      <th scope="col">
-                        Submitted update leaves<span>Validates every value first, then assigns.</span>
-                      </th>
-                      <th scope="col">
-                        Incorrect update leaves<span
-                          >Assigns one field at a time. Made for this comparison; never part of the
-                          submission.</span
-                        >
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Case 1</th>
-                      <td data-label="Proposed update">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>Alice <span class="flag accent">different</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>
-                              <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>0987654321 <span class="flag accent">different</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>1 Other Road <span class="flag accent">different</span></dd>
-                          </div>
-                        </dl>
-                        <p class="minor">Rejected with: lastName must not be null or blank</p>
-                      </td>
-                      <td data-label="Submitted update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                      <td data-label="Incorrect update leaves">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>Alice <span class="flag danger">changed</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>lastName</dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>1234567890</dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>7622 Main Street</dd>
-                          </div>
-                        </dl>
-                        <p class="check fail">Check fails</p>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Case 2</th>
-                      <td data-label="Proposed update">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>Alice <span class="flag accent">different</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>Smith <span class="flag accent">different</span></dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>12345abcde <span class="flag danger">rejected</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>1 Other Road <span class="flag accent">different</span></dd>
-                          </div>
-                        </dl>
-                        <p class="minor">Rejected with: phone must only contain digits 0-9</p>
-                      </td>
-                      <td data-label="Submitted update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                      <td data-label="Incorrect update leaves">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>Alice <span class="flag danger">changed</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>Smith <span class="flag danger">changed</span></dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>1234567890</dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>7622 Main Street</dd>
-                          </div>
-                        </dl>
-                        <p class="check fail">Check fails</p>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Case 3</th>
-                      <td data-label="Proposed update">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>Alice <span class="flag accent">different</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>Smith <span class="flag accent">different</span></dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>0987654321 <span class="flag accent">different</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>
-                              <span class="minor">(blank)</span> <span class="flag danger">rejected</span>
-                            </dd>
-                          </div>
-                        </dl>
-                        <p class="minor">Rejected with: address must not be null or blank</p>
-                      </td>
-                      <td data-label="Submitted update leaves">
-                        <p>Stored contact unchanged.</p>
-                        <p class="check pass">Check passes</p>
-                      </td>
-                      <td data-label="Incorrect update leaves">
-                        <dl class="record">
-                          <div>
-                            <dt>firstName</dt>
-                            <dd>Alice <span class="flag danger">changed</span></dd>
-                          </div>
-                          <div>
-                            <dt>lastName</dt>
-                            <dd>Smith <span class="flag danger">changed</span></dd>
-                          </div>
-                          <div>
-                            <dt>phone</dt>
-                            <dd>0987654321 <span class="flag danger">changed</span></dd>
-                          </div>
-                          <div>
-                            <dt>address</dt>
-                            <dd>7622 Main Street</dd>
-                          </div>
-                        </dl>
-                        <p class="check fail">Check fails</p>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p class="compare-verdict">
-                  With these inputs the submitted update still passes every case and the incorrect one fails
-                  every case.
-                </p>
-              </div>
-            </div>
+            <h3>Full source</h3>
             <p class="minor">
-              Recorded result of a plain Java driver run for this portfolio on December 13, 2026 (JDK 21; the
-              project targets Java 17), using the submitted Contact class and the inputs of the two submitted
-              tests. It is not a JUnit, Maven or PIT run and not the original experiment described in the
-              narrative, and this page does not execute Java.
+              The source viewer preserves line numbers. An ellipsis marks an omitted project-stage reference
+              in a service comment.
             </p>
-          </details>
-        </section>
-        <section class="case-section" id="overview">
-          <div class="problem">
-            <div>
-              <h2>The problem</h2>
-              <p>
-                An in-memory Java service that creates, updates, and deletes contacts by ID, with field
-                validation and automated quality checks.
-              </p>
-              <p>
-                The service stored the caller’s Contact object and returned the same mutable values inside an
-                unmodifiable map. Code holding either reference could change stored data without using the
-                service’s update method. The existing update implementation already validated all fields
-                before assigning them, but its test inputs could allow an incorrect partial update to pass.
-              </p>
-            </div>
-            <div class="guarantee">
-              <p class="section-kicker">The intended guarantee</p>
-              <p>
-                Changing a contact supplied to or returned by the service must not change the service’s stored
-                record.
-              </p>
-            </div>
-          </div>
-        </section>
-        <section class="case-section" id="changes">
-          <h2>What changed</h2>
-          <table class="change-table">
-            <thead>
-              <tr>
-                <th scope="col">Area</th>
-                <th scope="col">Original</th>
-                <th scope="col">Enhanced</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Insertion</th>
-                <td data-label="Original">Stored the caller’s mutable Contact reference.</td>
-                <td data-label="Enhanced">Stores a validated defensive copy.</td>
-              </tr>
-              <tr>
-                <th scope="row">Retrieval</th>
-                <td data-label="Original">An unmodifiable map still contained shared mutable contacts.</td>
-                <td data-label="Enhanced">Returns an unmodifiable map of separate contact copies.</td>
-              </tr>
-              <tr>
-                <th scope="row">Update verification</th>
-                <td data-label="Original">
-                  The update implementation validated all fields first, but the existing tests could miss an
-                  incorrect partial update.
-                </td>
-                <td data-label="Enhanced">
-                  Different valid earlier values followed by an invalid later value expose an incorrect
-                  partial update.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">API and documentation</th>
-                <td data-label="Original">Public reset helper and comments that overstated atomicity.</td>
-                <td data-label="Enhanced">
-                  Package-private reset helper and comments limited to validation preserving the record.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <h3>Design decisions</h3>
-          <ul>
-            <li>
-              Keep the existing update and delete API, including the Contact setters, while isolating stored
-              objects with defensive copies.
-            </li>
-            <li>Copy contacts on insertion and return because each direction needs its own protection.</li>
-            <li>
-              Check every stored field after changing caller-held and returned objects, so the tests measure
-              the ownership guarantee.
-            </li>
-            <li>
-              Strengthen the update regression with different valid values before an invalid later value; keep
-              the implementation that already validates all fields before assigning any of them.
-            </li>
-          </ul>
-          <h3>Alternatives I considered</h3>
-          <ul class="alternatives">
-            <li>
-              <strong>Make Contact immutable</strong> <span class="minor">Not chosen</span><br />It would have
-              avoided the copies, but removing the setters would have changed the public update API.
-            </li>
-            <li>
-              <strong>Return an unmodifiable view of the map</strong> <span class="minor">Not chosen</span
-              ><br />The map would be protected while the Contact objects inside it stayed shared.
-            </li>
-            <li>
-              <strong>Copy on insertion and on return</strong> <span class="minor">Chosen</span><br />Each
-              direction gets its own protection. The cost is time and memory proportional to the number of
-              contacts whenever all contacts are returned, and it is documented in the method comment.
-            </li>
-          </ul>
-        </section>
-        <section class="case-section" id="evidence">
-          <h2>Evidence and its limits</h2>
-          <div class="evidence">
-            <div class="evidence-row">
-              <strong>Recorded update comparison</strong>
-              <div>
-                Submitted update: earlier inputs pass 4 of 4, strengthened inputs pass 3 of 3. Deliberately
-                incorrect update: earlier inputs pass 4 of 4, strengthened inputs fail 3 of 3
-                <p>plain Java execution recorded during earlier portfolio work</p>
-                <p>
-                  Plain Java driver on the submitted Contact class with the inputs of the two submitted update
-                  tests. Not a JUnit, Maven, JaCoCo or PIT run.
-                </p>
-              </div>
-            </div>
-            <div class="evidence-row">
-              <strong>Editable browser model comparison</strong>
-              <div>
-                35 input cases, 70 Java/JavaScript comparisons, zero mismatches
-                <p>
-                  Fresh execution of the Contact class, a deliberately incorrect Java variant, and the
-                  JavaScript model
-                </p>
-                <p>
-                  Checked with Java 21.0.13.1 and Node 24.24.0. Includes all 14 earlier recorded observations
-                  and 56 additional comparisons. This supports the checked inputs, not universal equivalence;
-                  it is not JUnit, Maven, PIT or a browser UI test.
-                </p>
-              </div>
-            </div>
-            <div class="evidence-row">
-              <strong>Recorded Maven suite</strong>
-              <div>
-                152 tests, zero failures
-                <p>supplied historical execution log</p>
-                <p>The complete service suite in the submission; not 152 Contact-only tests.</p>
-              </div>
-            </div>
-            <div class="evidence-row">
-              <strong>Recorded PIT result</strong>
-              <div>
-                101 of 101 mutations killed
-                <p>supplied historical execution log</p>
-              </div>
-            </div>
-            <div class="evidence-row">
-              <strong>Recorded static and coverage checks</strong>
-              <div>
-                Zero Checkstyle violations; JaCoCo checks met
-                <p>supplied historical execution log</p>
-              </div>
-            </div>
-          </div>
-          <h3>Limits</h3>
-          <ul>
-            <li>
-              Defensive copies do not make the service thread-safe or establish a coherent snapshot during
-              concurrent mutation.
-            </li>
-            <li>Returning all contacts requires time and memory proportional to the number of contacts.</li>
-            <li>Task and Appointment services remain outside this ownership enhancement.</li>
-            <li>
-              The Maven suite, coverage checks and mutation testing were not re-run for this portfolio; the
-              recorded Maven output is historical evidence. The expanded comparison shows separately recorded
-              Java observations. The editable example executes JavaScript, checked separately against the Java
-              behavior for a finite set of inputs.
-            </li>
-            <li>
-              The submission README says no dependency scan ran because its NVD API key was not configured; do
-              not call the artifact fully security-scanned.
-            </li>
-          </ul>
-        </section>
-        <section class="case-section" id="source">
-          <h2>Inspect the source</h2>
-          <p>
-            Open the selected files in their original and enhanced versions. The source package under
-            Resources holds both versions in full.
-          </p>
-          <div class="source-list">
-            <details class="source-details">
-              <summary>ContactService.java <span>original</span></summary>
-              <p class="minor">original/src/main/java/contactapp/ContactService.java</p>
-              <pre
-                tabindex="0"
-                aria-label="original src/main/java/contactapp/ContactService.java"
-              ><code>package contactapp;
-
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Service responsible for managing {@link Contact} instances.
- *
- * It owns the in-memory storage for contacts and
- * exposes operations to add, update, and delete them.
- *
- * Implemented as a singleton so the application uses a single shared
- * instance, obtained through {@link #getInstance()}.
- */
-public final class ContactService {
-
-    /**
-     * Singleton instance, created lazily on first access.
-     */
-    private static ContactService instance;
-
-    /**
-     * In-memory storage for contacts keyed by contactId.
-     * Kept as an instance field so ContactService owns its own state.
-     *
-     * In this project we use a single shared instance via getInstance().
-     * Because the state lives on the instance (not static), the class could be
-     * refactored later to support multiple instances if requirements change.
-     *
-     * ConcurrentHashMap gives O(1) average time for add, lookup, update,
-     * and delete, and is safe for concurrent access.
-     */
-    private final Map&lt;String, Contact&gt; database = new ConcurrentHashMap&lt;&gt;();
-
-    /**
-     * Private constructor to prevent direct instantiation.
-     * Future initialization logic for the in-memory store can go here.
-     */
-    private ContactService() {
-        // Future placeholder for initialization logic
-    }
-
-    /**
-     * Returns the global {@code ContactService} instance.
-     *
-     * The method is synchronized so that only one instance is created
-     * even if multiple threads call it at the same time.
-     *
-     * SpotBugs warning MS_EXPOSE_REP is suppressed on purpose because this
-     * method must return the shared instance. The internal {@code database}
-     * map remains private and is never exposed directly.
-     *
-     * @return the singleton {@code ContactService} instance
-     */
-    @SuppressFBWarnings(
-            value = &quot;MS_EXPOSE_REP&quot;,
-            justification = &quot;Singleton intentionally exposes shared instance for application use&quot;)
-    public static synchronized ContactService getInstance() {
-        if (instance == null) {
-            instance = new ContactService();
-        }
-        return instance;
-
-    }
-
-    /**
-     * Adds a contact if the contactId is not already present.
-     *
-     * Using {@link java.util.concurrent.ConcurrentHashMap#putIfAbsent(Object, Object)}
-     * makes the uniqueness check and insert a single atomic operation on the
-     * underlying ConcurrentHashMap. This avoids the race condition you would get
-     * with a separate containsKey(...) check followed by put(...).
-     *
-     * @param contact the contact to add; must not be {@code null}
-     * @return {@code true} if the contact was added, {@code false} if the id already exists
-     * @throws IllegalArgumentException if {@code contact} is {@code null}
-     */
-    public boolean addContact(final Contact contact) {
-        if (contact == null) {
-            throw new IllegalArgumentException(&quot;contact must not be null&quot;);
-        }
-        return database.putIfAbsent(contact.getContactId(), contact) == null;
-    }
-
-    /**
-     * Deletes a contact by id.
-     *
-     * The provided id is validated and trimmed before removal so callers can pass
-     * values like &quot; 123 &quot; and still target the stored entry for &quot;123&quot;.
-     *
-     * @param contactId the id of the contact to remove; must not be null or blank
-     * @return true if a contact was removed, false if no contact existed
-     * @throws IllegalArgumentException if contactId is null or blank
-     */
-    public boolean deleteContact(final String contactId) {
-        Validation.validateNotBlank(contactId, &quot;contactId&quot;);
-        return database.remove(contactId.trim()) != null;
-    }
-
-    /**
-     * Updates an existing contact&#x27;s mutable fields by id.
-     *
-     * @param contactId the id of the contact to update
-     * @param firstName new first name
-     * @param lastName  new last name
-     * @param phone     new phone number
-     * @param address   new address
-     * @return true if the contact exists and was updated, false if no contact with that id exists
-     *
-     * Additional implementation notes:
-     *  - The contactId is validated and trimmed before lookup, keeping behavior
-     *    consistent with {@link #deleteContact(String)}.
-     *  - If any value is invalid, {@link Contact#update(String, String, String, String)} throws before
-     *    the contact is changed, so callers never see a half-updated record (atomic update behavior).
-     *
-     * @throws IllegalArgumentException if any new field value is invalid
-     *                                  (propagated from {@code Contact#update(String, String, String, String)})
-     */
-    public boolean updateContact(
-            final String contactId,
-            final String firstName,
-            final String lastName,
-            final String phone,
-            final String address) {
-        Validation.validateNotBlank(contactId, &quot;contactId&quot;);
-        final String normalizedId = contactId.trim();
-        final Contact contact = database.get(normalizedId);
-        if (contact == null) {
-            return false;
-        }
-
-        // Delegate to Contact so validation happens once and the change is atomic
-        contact.update(firstName, lastName, phone, address);
-        return true;
-    }
-
-    /**
-     * Returns a read-only snapshot of the contact store (contacts keyed by contactId).
-     *
-     * Tests use this to confirm add, delete, and update methods mutate state as expected.
-     * The snapshot is created with {@link Map#copyOf(Map)} so callers cannot modify the
-     * internal {@link ConcurrentHashMap} backing the service.
-     *
-     * In production code we would usually expose behaviors rather than the raw map,
-     * but exposing the snapshot keeps the test suite simple for this milestone.
-     */
-    public Map&lt;String, Contact&gt; getDatabase() {
-        return Map.copyOf(database);
-    }
-
-    /**
-     * Removes every contact from the in-memory store.
-     * Tests call this to start with a clean slate.
-     */
-    public void clearAllContacts() {
-        database.clear(); // reset the shared map
-    }
-}
-</code></pre>
-            </details>
-            <details class="source-details">
-              <summary>ContactService.java <span>enhanced</span></summary>
-              <p class="minor">enhanced/src/main/java/contactapp/ContactService.java</p>
-              <pre
-                tabindex="0"
-                aria-label="enhanced src/main/java/contactapp/ContactService.java"
-              ><code>package contactapp;
-
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
-
-/**
- * Service responsible for managing {@link Contact} instances.
- *
- * It owns the in-memory storage for contacts and
- * exposes operations to add, update, and delete them.
- *
- * Implemented as a singleton so the application uses a single shared
- * instance, obtained through {@link #getInstance()}.
- */
-public final class ContactService {
-
-    /**
-     * Singleton instance, created lazily on first access.
-     */
-    private static ContactService instance;
-
-    /**
-     * In-memory storage for contacts keyed by contactId.
-     * Kept as an instance field so ContactService owns its own state.
-     *
-     * In this project we use a single shared instance via getInstance().
-     * Because the state lives on the instance (not static), the class could be
-     * refactored later to support multiple instances if requirements change.
-     *
-     * ConcurrentHashMap gives O(1) average time for add, lookup, update,
-     * and delete, and is safe for concurrent access.
-     */
-    private final Map&lt;String, Contact&gt; database = new ConcurrentHashMap&lt;&gt;();
-
-    /**
-     * Private constructor to prevent direct instantiation.
-     * Future initialization logic for the in-memory store can go here.
-     */
-    private ContactService() {
-        // Future placeholder for initialization logic
-    }
-
-    /**
-     * Returns the global {@code ContactService} instance.
-     *
-     * The method is synchronized so that only one instance is created
-     * even if multiple threads call it at the same time.
-     *
-     * SpotBugs warning MS_EXPOSE_REP is suppressed on purpose because this
-     * method must return the shared instance. The internal {@code database}
-     * map remains private and is never exposed directly.
-     *
-     * @return the singleton {@code ContactService} instance
-     */
-    @SuppressFBWarnings(
-            value = &quot;MS_EXPOSE_REP&quot;,
-            justification = &quot;Singleton intentionally exposes shared instance for application use&quot;)
-    public static synchronized ContactService getInstance() {
-        if (instance == null) {
-            instance = new ContactService();
-        }
-        return instance;
-
-    }
-
-    /**
-     * Adds a copy of the contact if the contactId is not already present.
-     *
-     * The service stores its own copy, so changing the caller&#x27;s object afterward
-     * does not change the stored contact.
-     *
-     * Using {@link java.util.concurrent.ConcurrentHashMap#putIfAbsent(Object, Object)}
-     * makes the uniqueness check and insert a single atomic operation on the
-     * underlying ConcurrentHashMap. This avoids the race condition you would get
-     * with a separate containsKey(...) check followed by put(...).
-     *
-     * @param contact the contact to add; must not be {@code null}
-     * @return {@code true} if the contact was added, {@code false} if the id already exists
-     * @throws IllegalArgumentException if {@code contact} is {@code null}
-     */
-    public boolean addContact(final Contact contact) {
-        if (contact == null) {
-            throw new IllegalArgumentException(&quot;contact must not be null&quot;);
-        }
-        final Contact stored = new Contact(contact);
-        return database.putIfAbsent(stored.getContactId(), stored) == null;
-    }
-
-    /**
-     * Deletes a contact by id.
-     *
-     * The provided id is validated and trimmed before removal so callers can pass
-     * values like &quot; 123 &quot; and still target the stored entry for &quot;123&quot;.
-     *
-     * @param contactId the id of the contact to remove; must not be null or blank
-     * @return true if a contact was removed, false if no contact existed
-     * @throws IllegalArgumentException if contactId is null or blank
-     */
-    public boolean deleteContact(final String contactId) {
-        Validation.validateNotBlank(contactId, &quot;contactId&quot;);
-        return database.remove(contactId.trim()) != null;
-    }
-
-    /**
-     * Updates an existing contact&#x27;s mutable fields by id.
-     *
-     * @param contactId the id of the contact to update
-     * @param firstName new first name
-     * @param lastName  new last name
-     * @param phone     new phone number
-     * @param address   new address
-     * @return true if the contact exists and was updated, false if no contact with that id exists
-     *
-     * Additional implementation notes:
-     *  - The contactId is validated and trimmed before lookup, keeping behavior
-     *    consistent with {@link #deleteContact(String)}.
-     *  - If any value is invalid, {@link Contact#update(String, String, String, String)} throws before
-     *    assigning anything, so failed validation leaves the stored record unchanged.
-     *
-     * @throws IllegalArgumentException if any new field value is invalid
-     *                                  (propagated from {@code Contact#update(String, String, String, String)})
-     */
-    public boolean updateContact(
-            final String contactId,
-            final String firstName,
-            final String lastName,
-            final String phone,
-            final String address) {
-        Validation.validateNotBlank(contactId, &quot;contactId&quot;);
-        final String normalizedId = contactId.trim();
-        final Contact contact = database.get(normalizedId);
-        if (contact == null) {
-            return false;
-        }
-
-        // Delegate to Contact so validation happens once and failed validation changes nothing
-        contact.update(firstName, lastName, phone, address);
-        return true;
-    }
-
-    /**
-     * Returns an unmodifiable snapshot of the contact store (contacts keyed by contactId).
-     *
-     * Each value is a copy of the stored contact, so changing a returned contact does
-     * not change the service&#x27;s data, and the returned map refuses structural changes.
-     * Use {@link #updateContact(String, String, String, String, String)} to change a
-     * stored contact. Building the copies takes time and memory proportional to the
-     * number of contacts.
-     *
-     * Tests use this to confirm add, delete, and update methods change state as expected.
-     * In production code we would usually expose behaviors rather than the raw map,
-     * but exposing the snapshot keeps the test suite simple for this milestone.
-     */
-    public Map&lt;String, Contact&gt; getDatabase() {
-        return database.entrySet().stream()
-                .collect(Collectors.toUnmodifiableMap(
-                        Map.Entry::getKey,
-                        entry -&gt; new Contact(entry.getValue())));
-    }
-
-    /**
-     * Removes every contact from the in-memory store.
-     * Tests and examples in this package call this to start with a clean slate.
-     * It is package-private so code outside the package cannot erase the store.
-     */
-    void clearAllContacts() {
-        database.clear(); // reset the shared map
-    }
-}
-</code></pre>
-            </details>
-            <details class="source-details">
-              <summary>Contact.java <span>original</span></summary>
-              <p class="minor">original/src/main/java/contactapp/Contact.java</p>
-              <pre
-                tabindex="0"
-                aria-label="original src/main/java/contactapp/Contact.java"
-              ><code>package contactapp;
+            <div class="source-list">
+              <details class="source-details">
+                <summary>Contact.java <span>original</span></summary>
+                <p class="minor">original/src/main/java/contactapp/Contact.java</p>
+                <pre
+                  tabindex="0"
+                  role="group"
+                  aria-label="original src/main/java/contactapp/Contact.java"
+                ><code>package contactapp;
 
 /**
  * Contact domain object.
@@ -1345,14 +1207,15 @@ public class Contact {
     }
 }
 </code></pre>
-            </details>
-            <details class="source-details">
-              <summary>Contact.java <span>enhanced</span></summary>
-              <p class="minor">enhanced/src/main/java/contactapp/Contact.java</p>
-              <pre
-                tabindex="0"
-                aria-label="enhanced src/main/java/contactapp/Contact.java"
-              ><code>package contactapp;
+              </details>
+              <details class="source-details">
+                <summary>Contact.java <span>enhanced</span></summary>
+                <p class="minor">enhanced/src/main/java/contactapp/Contact.java</p>
+                <pre
+                  tabindex="0"
+                  role="group"
+                  aria-label="enhanced src/main/java/contactapp/Contact.java"
+                ><code>package contactapp;
 
 /**
  * Contact domain object.
@@ -1513,302 +1376,682 @@ public class Contact {
     }
 }
 </code></pre>
-            </details>
-            <details class="disclosure">
-              <summary>Source identities</summary>
-              <p class="minor">
-                Original: <code>25f2b2d3bc75a7196e8352929f9898896d9e4f65</code><br />Enhanced:
-                <code>20f5392</code>
-              </p>
-            </details>
-          </div>
-        </section>
-        <section class="case-section" id="learning">
-          <h2>What I learned</h2>
-          <p>
-            High coverage and mutation scores did not establish the ownership behavior I wanted. Some tests
-            passed because they depended on shared objects; a separate update test accepted an intentionally
-            incorrect implementation. I learned to check whether a test distinguishes the intended behavior
-            from a plausible mistake, and to separate an implementation change from an improvement to the
-            evidence.
-          </p>
-          <h3>Course-outcome connections</h3>
-          <ul>
-            <li>
-              <strong>Outcome 4</strong>: Object-oriented encapsulation and a Maven-based verification
-              toolchain.
-            </li>
-            <li>
-              <strong>Outcome 3</strong>: A documented trade-off between defensive-copy cost and compatibility
-              with the update API.
-            </li>
-            <li>
-              <strong>Outcome 5</strong>: Data-integrity boundaries prevent unintended changes through shared
-              mutable references.
-            </li>
-            <li>
-              <strong>Outcome 2</strong>: The narrative, precise method comments, and documented review
-              communicate scope and limitations.
-            </li>
-          </ul>
-          <p class="minor">
-            These links identify supporting evidence; they are not a claim that every outcome has been fully
-            demonstrated. <a href="outcomes.html">See the complete mapping.</a>
-          </p>
-        </section>
-        <section class="case-section" id="narrative">
-          <p class="section-kicker">
-            Public portfolio edition, adapted from the submitted narrative &middot; 2026-11-22
-          </p>
-          <h2>Narrative excerpt</h2>
-          <p>
-            Adapted from the submitted narrative to describe software assurance in general engineering terms.
-            The complete public edition in Word is available in
-            <a class="text-link" href="#resources">Resources</a>.
-          </p>
-          <details class="reader">
-            <summary>Read the narrative <span>about 1,530 words</span></summary>
-            <div class="narrative-body">
-              <h2 id="contact-service-source-p1">
-                Milestone Two: Enhancement One Narrative:<br />Public Portfolio Edition
-              </h2>
-              <p id="contact-service-source-p2">Software Design and Engineering: CS 320 Contact Service</p>
-              <p id="contact-service-source-p3">Justin Guida</p>
-              <p id="contact-service-source-p4">CS 499 Computer Science Capstone</p>
-              <p id="contact-service-source-p5">
-                Original narrative: November 22, 2026. Public edition prepared December 12, 2026.
-              </p>
-              <h3 id="contact-service-source-p6">The Artifact</h3>
-              <p id="contact-service-source-p7">
-                The artifact I selected is the Contact Service, a Java application I originally built for CS
-                320, Software Test, Automation, and Quality Assurance, in November 2025. The version I
-                reviewed in Milestone One is from December 7, 2025.
-              </p>
-              <p id="contact-service-source-p8">
-                The service stores contacts in memory and allows a program to add, update, and delete them by
-                ID. Each Contact validates its own fields: an ID of up to 10 characters, first and last names
-                of up to 10 characters, a phone number of exactly 10 digits, and an address of up to 30
-                characters. ContactService manages the contacts using a ConcurrentHashMap, while a separate
-                Validation helper contains the shared validation checks.
-              </p>
-              <p id="contact-service-source-p9">
-                The project is built with Maven and tested with JUnit 5. Its quality gates include JaCoCo
-                coverage, PIT mutation testing, Checkstyle, SpotBugs, and continuous integration through
-                GitHub Actions.
-              </p>
-              <p id="contact-service-source-p10">
-                This project was one of my earlier experiences with automated testing and quality assurance.
-                At the time, I was still learning how to build and test software, before I began working more
-                extensively on software assurance and developing my own testing and verification systems.
-              </p>
-              <p id="contact-service-source-p11">
-                Since then, my interests have shifted beyond simply writing code and getting tests to pass. I
-                have become more interested in whether tests actually verify what they claim to, how incorrect
-                implementations can still produce passing results, and how to identify weaknesses in the
-                evidence used to establish software correctness.
-              </p>
-              <h3 id="contact-service-source-p13">Why I Selected It and How It Was Improved</h3>
-              <p id="contact-service-source-p14">
-                I chose this project specifically because it already had high test coverage and a strong
-                mutation score. Those are useful measures of software quality, but they do not necessarily
-                mean the tests are checking the right behavior or that the underlying design is correct. If
-                the tests are based on incorrect assumptions, they can all pass while important problems
-                remain undetected.
-              </p>
-              <p id="contact-service-source-p15">
-                Revisiting this earlier project gave me an opportunity to apply what I have learned about
-                software assurance since originally building it. I wanted to improve the implementation and
-                check whether my tests could identify weaknesses that earlier testing had overlooked.
-              </p>
-              <p id="contact-service-source-p16">
-                My Milestone One code review revealed one such weakness in how the service managed its
-                internal data. The service shared its Contact objects with the code that called it. addContact
-                stored the caller&#x27;s own object, and getDatabase returned Map.copyOf(database), which
-                protects the map but not the contacts inside it. Any code holding one of those references
-                could change a stored record without going through the service. The comment that called the
-                snapshot &quot;read-only&quot; therefore described the map, not the data.
-              </p>
-              <p id="contact-service-source-p17">
-                The existing tests did not identify this behavior as a problem. Some of them compared the
-                stored contact to the original object by identity, so they passed partly because both
-                references pointed to the same object. This demonstrated what I had wanted to investigate: the
-                testing metrics were strong, but they had not established whether the service protected its
-                internal data from outside changes.
-              </p>
-              <p id="contact-service-source-p18">
-                Following the plan from my code review, I made these changes:
-              </p>
-              <p id="contact-service-source-p19">
-                Copy constructor. Contact(Contact other) creates a separate contact with the same values. It
-                validates them again and rejects a missing contact with a clear message.
-              </p>
-              <p id="contact-service-source-p20">
-                Copy on insert. addContact stores its own copy, so changing the caller&#x27;s object afterward
-                no longer changes the stored record. Duplicate IDs are still rejected with putIfAbsent.
-              </p>
-              <p id="contact-service-source-p21">
-                Copy on return. getDatabase returns an unmodifiable map of copies, so changing a returned
-                contact no longer changes stored data.
-              </p>
-              <p id="contact-service-source-p22">
-                Narrower reset helper. clearAllContacts, which only tests and examples use, is now
-                package-private, so code outside the package can no longer call this reset method directly.
-                This was in my original plan.
-              </p>
-              <p id="contact-service-source-p23">
-                Same update API. updateContact and deleteContact work exactly as before. I chose this over
-                making Contact immutable because removing the setters would have changed the public API.
-              </p>
-              <p id="contact-service-source-p24">
-                Stronger tests. New tests change the original and a returned contact, then check that every
-                stored field stayed the same. A new update test uses valid but different earlier values
-                followed by one invalid later value, so a partial update would now be detected.
-              </p>
-              <p id="contact-service-source-p25">
-                Accurate comments. I replaced &quot;atomic&quot; with &quot;failed validation leaves the
-                record unchanged,&quot; because the separate assignments are not protected against other
-                threads.
-              </p>
-              <p id="contact-service-source-p26">
-                The components that best demonstrate my skills are the copy constructor and service boundary,
-                which show object-oriented design and encapsulation; the decision to preserve the update API,
-                which demonstrates evaluating design trade-offs; and the regression tests, which were designed
-                to detect specific incorrect behaviors rather than simply confirm that the implementation
-                passes.
-              </p>
-              <p id="contact-service-source-p27">
-                On the enhanced version, mvn verify ran 152 tests with no failures and no Checkstyle
-                violations, met every JaCoCo coverage check, and killed 101 of 101 PIT mutations. The work was
-                completed on its own branch, tracked through GitHub issues, and reviewed and merged through a
-                pull request with before-and-after evidence.
-              </p>
-              <h3 id="contact-service-source-p28">Course Outcomes</h3>
-              <p id="contact-service-source-p29">
-                In Module One I planned for this enhancement to support the outcomes on engineering tools and
-                practices, design trade-offs, and a security mindset about protecting data, with professional
-                communication through the documentation. I believe I met each of them within the scope I have
-                claimed.
-              </p>
-              <ul>
-                <li id="contact-service-source-p30">
-                  Software engineering and tools. I used defensive copying, a standard technique for
-                  protecting an object&#x27;s internal state. I verified it with JUnit, mutation testing,
-                  coverage gates, Checkstyle, and the project&#x27;s Maven build.
-                </li>
-                <li id="contact-service-source-p31">
-                  Design trade-offs. Copying costs time and memory proportional to the number of contacts each
-                  time getDatabase is called. Making Contact immutable would have avoided the copies but
-                  broken the existing update API and returning an unmodifiable view would still have shared
-                  the objects. I chose copies and documented the cost in the method&#x27;s comment.
-                </li>
-                <li id="contact-service-source-p32">
-                  Security mindset. I treated shared mutable state as a data-integrity risk. Code outside the
-                  service could change stored records without the service knowing. I was careful not to
-                  overclaim here as well. This was not a remote exploit, and the setters still validated
-                  input. The defensive copies also do not make the class thread-safe.
-                </li>
-                <li id="contact-service-source-p33">
-                  Communication. I rewrote comments so that they state only what the code does. I also wrote a
-                  pull request description that separates what was tested from what was not, which is
-                  important and I try to focus on in a lot of the QA work that I do.
-                </li>
-              </ul>
-              <p id="contact-service-source-p34">
-                My outcome plan has not changed. The outcome on collaborative environments is not the focus of
-                this artifact. I plan to show it through my code review and the issue and pull request
-                workflow in my ePortfolio which is all tracked by Github.
-              </p>
-              <h3 id="contact-service-source-p35">Reflection</h3>
-              <p id="contact-service-source-p36">
-                The biggest lesson was that a passing test suite can hide a design problem when the tests
-                check the wrong thing. Code coverage shows which code was executed, and mutation testing
-                measures how well tests detect the changes the tool introduces. Neither establishes that every
-                important behavior has been tested. My original tests even depended on shared object
-                references because they expected stored contacts to be the same objects passed into the
-                service. This changed how I approach testing. I now ask what realistic incorrect behavior
-                could still pass and whether my tests would actually detect it.
-              </p>
-              <p id="contact-service-source-p37">
-                I approached the ownership enhancement test-first. I ran the new tests against the original
-                implementation and confirmed they failed for the expected reason: changing the caller&#x27;s
-                Contact object also changed the stored record. I then added defensive copies and ran the same
-                tests again, confirming that the stored values remained unchanged. Afterward, I deliberately
-                reintroduced the incorrect behavior by removing each copying protection and confirmed that the
-                new tests detected it. This also showed why insertion and retrieval needed separate tests,
-                because fixing one did not protect the other.
-              </p>
-              <p id="contact-service-source-p38">
-                The update tests revealed a different problem. The original update implementation already
-                validated all fields before modifying them, so the implementation itself was correct. However,
-                a deliberately incorrect version that updated fields one at a time passed the existing tests
-                because the earlier values matched what was already stored. By introducing different valid
-                values before an invalid later value, the new tests detected the partial update that the
-                original tests missed.
-              </p>
-              <p id="contact-service-source-p39">
-                These results reinforced the need to connect each test to the behavior it is supposed to
-                assess. Comparing the original and enhanced behavior, and checking whether realistic incorrect
-                changes were detected, helped me evaluate the tests themselves. A passing or failing result is
-                useful only when it supports the specific claim being tested.
-              </p>
-              <p id="contact-service-source-p40">
-                The main challenges were practical. Four existing tests failed after the change only because
-                they compared objects by identity, and I had to rewrite them to compare values without
-                weakening what they checked. Java 17 requires a constructor&#x27;s call to another constructor
-                to come first, so I added a small helper to reject a missing contact before copying. Finally,
-                I had to state limits honestly: the copies do not cover changes made by another thread while a
-                copy is being taken, and the Task and Appointment services use the same pattern and remain
-                future work.
-              </p>
-              <p id="contact-service-source-p41">
-                I plan to use my instructor&#x27;s feedback to refine the enhancement before publishing it in
-                my ePortfolio.
-              </p>
+              </details>
+              <details class="source-details">
+                <summary>ContactTest.java <span>original</span></summary>
+                <p class="minor">original/src/test/java/contactapp/ContactTest.java</p>
+                <pre
+                  tabindex="0"
+                  role="group"
+                  aria-label="original src/test/java/contactapp/ContactTest.java"
+                ><code>package contactapp;
+
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * Tests the Contact class.
+ * Verifies:
+ * - successful creation with valid data,
+ * - updates via setters with valid data,
+ * - and that invalid inputs cause the constructor/setters to throw IllegalArgumentException
+ * with the specific validation messages emitted by the Validation helper.
+ */
+public class ContactTest {
+
+    /**
+     * Verifies the constructor stores every field when valid data is supplied.
+     */
+    @Test
+    void testSuccessfulCreation() {
+        Contact contact = new Contact(
+                &quot;1&quot;,
+                &quot;firstName&quot;,
+                &quot;lastName&quot;,
+                &quot;1234567890&quot;,
+                &quot;7622 Main Street&quot;
+        );
+
+        // Check that each field has the expected value for the contact object
+        assertThat(contact)
+                .hasFieldOrPropertyWithValue(&quot;contactId&quot;, &quot;1&quot;)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);
+    }
+
+    /**
+     * Ensures setters accept valid data and mutate the stored state accordingly.
+     */
+    @Test
+    void testValidSetters() {
+        Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+        contact.setFirstName(&quot;Justin&quot;);
+        contact.setLastName(&quot;Guida&quot;);
+        contact.setPhone(&quot;0987654321&quot;);
+        contact.setAddress(&quot;1234 Taro Street&quot;);
+
+        // Check that each field has the updated value for the contact object
+        assertThat(contact)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;Justin&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Guida&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;0987654321&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;1234 Taro Street&quot;);
+    }
+
+    /**
+     * Confirms the constructor trims text inputs before persisting them.
+     */
+    @Test
+    void testConstructorTrimsStoredValues() {
+        Contact contact = new Contact(
+                &quot; 100 &quot;,
+                &quot;  Alice &quot;,
+                &quot;  Smith  &quot;,
+                &quot;1234567890&quot;,
+                &quot; 742 Evergreen Terrace  &quot;
+        );
+
+        assertThat(contact.getContactId()).isEqualTo(&quot;100&quot;);
+        assertThat(contact.getFirstName()).isEqualTo(&quot;Alice&quot;);
+        assertThat(contact.getLastName()).isEqualTo(&quot;Smith&quot;);
+        assertThat(contact.getAddress()).isEqualTo(&quot;742 Evergreen Terrace&quot;);
+    }
+
+    /**
+     * Enumerates invalid constructor inputs (id, names, phone, address).
+     */
+    @CsvSource(
+            value = {
+                    // contactId validation
+                    &quot;&#x27; &#x27;, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId must not be null or blank&#x27;&quot;
+                    , &quot;&#x27;&#x27;, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId must not be null or blank&#x27;&quot;
+                    , &quot;null, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId must not be null or blank&#x27;&quot;
+                    , &quot;12345678901, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId length must be between 1 and 10&#x27;&quot;
+
+                    // firstName validation
+                    , &quot;1, &#x27; &#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;1, &#x27;&#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;1, null, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;1, &#x27;TooLongFirstName&#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName length must be between 1 and 10&#x27;&quot;
+
+                    // lastName validation
+                    , &quot;1, firstName, &#x27; &#x27; , 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, &#x27;&#x27;, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, null, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, &#x27;TooLongLastName&#x27;, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName length must be between 1 and 10&#x27;&quot;
+                    , &quot;1, &#x27; firstNameWithSpaces &#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName length must be between 1 and 10&#x27;&quot;
+
+                    // phone validation
+                    , &quot;1, firstName, lastName, &#x27; &#x27; , &#x27;7622 Main Street&#x27;, &#x27;phone must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, &#x27;&#x27;, &#x27;7622 Main Street&#x27;, &#x27;phone must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, null, &#x27;7622 Main Street&#x27;, &#x27;phone must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 123456789, &#x27;7622 Main Street&#x27;, &#x27;phone must be exactly 10 digits&#x27;&quot;
+                    , &quot;1, firstName, lastName, 12345678901, &#x27;7622 Main Street&#x27;, &#x27;phone must be exactly 10 digits&#x27;&quot;
+                    , &quot;1, firstName, lastName, 12345abcde, &#x27;7622 Main Street&#x27;, &#x27;phone must only contain digits 0-9&#x27;&quot;
+                    , &quot;1, firstName, lastName, 123-456-7890, &#x27;7622 Main Street&#x27;, &#x27;phone must only contain digits 0-9&#x27;&quot;
+                    , &quot;1, firstName, lastName, 123 555 7855, &#x27;7622 Main Street&#x27;, &#x27;phone must only contain digits 0-9&#x27;&quot;
+
+                    // address validation
+                    , &quot;1, firstName, lastName, 1234567890, &#x27; &#x27;, &#x27;address must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 1234567890, &#x27;&#x27;, &#x27;address must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 1234567890, null, &#x27;address must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 1234567890, &#x27;This address is way too long to be valid&#x27;, &#x27;address length must be between 1 and 30&#x27;&quot;
+            },
+
+            // Specify that the string &quot;null&quot; should be treated as a null value
+            nullValues = &quot;null&quot;
+    )
+    /**
+     * Verifies the constructor rejects each invalid input combination defined above.
+     */
+    @ParameterizedTest
+    void testFailedCreation(
+            String contactId,
+            String firstName,
+            String lastName,
+            String phone,
+            String address,
+            String expectedMessage // expected exception message
+    ) {
+
+        // Check that creating a Contact with invalid inputs throws an exception with the expected message
+        assertThatThrownBy(() -&gt; new Contact(contactId, firstName, lastName, phone, address))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(expectedMessage);
+    }
+
+    /**
+     * Drives invalid first-name values for the setter validation test.
+     */
+    @CsvSource(
+            value = {
+                    &quot;&#x27; &#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;&#x27;&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;null, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;TooLongFirstName, &#x27;firstName length must be between 1 and 10&#x27;&quot;
+            },
+            nullValues = &quot;null&quot;
+    )
+
+    /**
+     * Ensures {@link Contact#setFirstName(String)} throws for blank/null/too-long names.
+     */
+    @ParameterizedTest
+    void testFailedSetFirstName(String invalidFirstName, String expectedMessage) {
+        Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+
+        // Check that invalid firstName updates throw the proper exception message
+        assertThatThrownBy(() -&gt; contact.setFirstName(invalidFirstName))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(expectedMessage);
+    }
+
+    /**
+     * Supplies invalid arguments to {@link #testUpdateRejectsInvalidValuesAtomically(String, String, String, String, String)}.
+     */
+    private static Stream&lt;Arguments&gt; invalidUpdateValues() {
+        return Stream.of(
+                Arguments.of(&quot; &quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;, &quot;firstName must not be null or blank&quot;),
+                Arguments.of(&quot;firstName&quot;, &quot; &quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;, &quot;lastName must not be null or blank&quot;),
+                Arguments.of(&quot;firstName&quot;, &quot;lastName&quot;, &quot;12345abcde&quot;, &quot;7622 Main Street&quot;, &quot;phone must only contain digits 0-9&quot;),
+                Arguments.of(&quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot; &quot;, &quot;address must not be null or blank&quot;)
+        );
+    }
+
+    /**
+     * Ensures {@link Contact#update(String, String, String, String)} rejects invalid data and leaves state unchanged.
+     */
+    @ParameterizedTest
+    @MethodSource(&quot;invalidUpdateValues&quot;)
+    void testUpdateRejectsInvalidValuesAtomically(
+            String newFirst,
+            String newLast,
+            String newPhone,
+            String newAddress,
+            String expectedMessage) {
+        Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+
+        assertThatThrownBy(() -&gt; contact.update(newFirst, newLast, newPhone, newAddress))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(expectedMessage);
+
+        assertThat(contact)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);
+    }
+}
+</code></pre>
+              </details>
+              <details class="source-details">
+                <summary>ContactTest.java <span>enhanced</span></summary>
+                <p class="minor">enhanced/src/test/java/contactapp/ContactTest.java</p>
+                <pre
+                  tabindex="0"
+                  role="group"
+                  aria-label="enhanced src/test/java/contactapp/ContactTest.java"
+                ><code>package contactapp;
+
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * Tests the Contact class.
+ * Verifies:
+ * - successful creation with valid data,
+ * - updates via setters with valid data,
+ * - and that invalid inputs cause the constructor/setters to throw IllegalArgumentException
+ * with the specific validation messages emitted by the Validation helper.
+ */
+public class ContactTest {
+
+    /**
+     * Verifies the constructor stores every field when valid data is supplied.
+     */
+    @Test
+    void testSuccessfulCreation() {
+        Contact contact = new Contact(
+                &quot;1&quot;,
+                &quot;firstName&quot;,
+                &quot;lastName&quot;,
+                &quot;1234567890&quot;,
+                &quot;7622 Main Street&quot;
+        );
+
+        // Check that each field has the expected value for the contact object
+        assertThat(contact)
+                .hasFieldOrPropertyWithValue(&quot;contactId&quot;, &quot;1&quot;)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);
+    }
+
+    /**
+     * Ensures setters accept valid data and mutate the stored state accordingly.
+     */
+    @Test
+    void testValidSetters() {
+        Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+        contact.setFirstName(&quot;Justin&quot;);
+        contact.setLastName(&quot;Guida&quot;);
+        contact.setPhone(&quot;0987654321&quot;);
+        contact.setAddress(&quot;1234 Taro Street&quot;);
+
+        // Check that each field has the updated value for the contact object
+        assertThat(contact)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;Justin&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Guida&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;0987654321&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;1234 Taro Street&quot;);
+    }
+
+    /**
+     * Confirms the constructor trims text inputs before persisting them.
+     */
+    @Test
+    void testConstructorTrimsStoredValues() {
+        Contact contact = new Contact(
+                &quot; 100 &quot;,
+                &quot;  Alice &quot;,
+                &quot;  Smith  &quot;,
+                &quot;1234567890&quot;,
+                &quot; 742 Evergreen Terrace  &quot;
+        );
+
+        assertThat(contact.getContactId()).isEqualTo(&quot;100&quot;);
+        assertThat(contact.getFirstName()).isEqualTo(&quot;Alice&quot;);
+        assertThat(contact.getLastName()).isEqualTo(&quot;Smith&quot;);
+        assertThat(contact.getAddress()).isEqualTo(&quot;742 Evergreen Terrace&quot;);
+    }
+
+    /**
+     * Enumerates invalid constructor inputs (id, names, phone, address).
+     */
+    @CsvSource(
+            value = {
+                    // contactId validation
+                    &quot;&#x27; &#x27;, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId must not be null or blank&#x27;&quot;
+                    , &quot;&#x27;&#x27;, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId must not be null or blank&#x27;&quot;
+                    , &quot;null, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId must not be null or blank&#x27;&quot;
+                    , &quot;12345678901, firstName, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;contactId length must be between 1 and 10&#x27;&quot;
+
+                    // firstName validation
+                    , &quot;1, &#x27; &#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;1, &#x27;&#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;1, null, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;1, &#x27;TooLongFirstName&#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName length must be between 1 and 10&#x27;&quot;
+
+                    // lastName validation
+                    , &quot;1, firstName, &#x27; &#x27; , 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, &#x27;&#x27;, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, null, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, &#x27;TooLongLastName&#x27;, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;lastName length must be between 1 and 10&#x27;&quot;
+                    , &quot;1, &#x27; firstNameWithSpaces &#x27;, lastName, 1234567890, &#x27;7622 Main Street&#x27;, &#x27;firstName length must be between 1 and 10&#x27;&quot;
+
+                    // phone validation
+                    , &quot;1, firstName, lastName, &#x27; &#x27; , &#x27;7622 Main Street&#x27;, &#x27;phone must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, &#x27;&#x27;, &#x27;7622 Main Street&#x27;, &#x27;phone must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, null, &#x27;7622 Main Street&#x27;, &#x27;phone must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 123456789, &#x27;7622 Main Street&#x27;, &#x27;phone must be exactly 10 digits&#x27;&quot;
+                    , &quot;1, firstName, lastName, 12345678901, &#x27;7622 Main Street&#x27;, &#x27;phone must be exactly 10 digits&#x27;&quot;
+                    , &quot;1, firstName, lastName, 12345abcde, &#x27;7622 Main Street&#x27;, &#x27;phone must only contain digits 0-9&#x27;&quot;
+                    , &quot;1, firstName, lastName, 123-456-7890, &#x27;7622 Main Street&#x27;, &#x27;phone must only contain digits 0-9&#x27;&quot;
+                    , &quot;1, firstName, lastName, 123 555 7855, &#x27;7622 Main Street&#x27;, &#x27;phone must only contain digits 0-9&#x27;&quot;
+
+                    // address validation
+                    , &quot;1, firstName, lastName, 1234567890, &#x27; &#x27;, &#x27;address must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 1234567890, &#x27;&#x27;, &#x27;address must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 1234567890, null, &#x27;address must not be null or blank&#x27;&quot;
+                    , &quot;1, firstName, lastName, 1234567890, &#x27;This address is way too long to be valid&#x27;, &#x27;address length must be between 1 and 30&#x27;&quot;
+            },
+
+            // Specify that the string &quot;null&quot; should be treated as a null value
+            nullValues = &quot;null&quot;
+    )
+    /**
+     * Verifies the constructor rejects each invalid input combination defined above.
+     */
+    @ParameterizedTest
+    void testFailedCreation(
+            String contactId,
+            String firstName,
+            String lastName,
+            String phone,
+            String address,
+            String expectedMessage // expected exception message
+    ) {
+
+        // Check that creating a Contact with invalid inputs throws an exception with the expected message
+        assertThatThrownBy(() -&gt; new Contact(contactId, firstName, lastName, phone, address))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(expectedMessage);
+    }
+
+    /**
+     * Drives invalid first-name values for the setter validation test.
+     */
+    @CsvSource(
+            value = {
+                    &quot;&#x27; &#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;&#x27;&#x27;, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;null, &#x27;firstName must not be null or blank&#x27;&quot;
+                    , &quot;TooLongFirstName, &#x27;firstName length must be between 1 and 10&#x27;&quot;
+            },
+            nullValues = &quot;null&quot;
+    )
+
+    /**
+     * Ensures {@link Contact#setFirstName(String)} throws for blank/null/too-long names.
+     */
+    @ParameterizedTest
+    void testFailedSetFirstName(String invalidFirstName, String expectedMessage) {
+        Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+
+        // Check that invalid firstName updates throw the proper exception message
+        assertThatThrownBy(() -&gt; contact.setFirstName(invalidFirstName))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(expectedMessage);
+    }
+
+    /**
+     * Supplies invalid arguments to {@link #testUpdateRejectsInvalidValuesAtomically(String, String, String, String, String)}.
+     */
+    private static Stream&lt;Arguments&gt; invalidUpdateValues() {
+        return Stream.of(
+                Arguments.of(&quot; &quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;, &quot;firstName must not be null or blank&quot;),
+                Arguments.of(&quot;firstName&quot;, &quot; &quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;, &quot;lastName must not be null or blank&quot;),
+                Arguments.of(&quot;firstName&quot;, &quot;lastName&quot;, &quot;12345abcde&quot;, &quot;7622 Main Street&quot;, &quot;phone must only contain digits 0-9&quot;),
+                Arguments.of(&quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot; &quot;, &quot;address must not be null or blank&quot;)
+        );
+    }
+
+    /**
+     * Ensures {@link Contact#update(String, String, String, String)} rejects invalid data and leaves state unchanged.
+     */
+    @ParameterizedTest
+    @MethodSource(&quot;invalidUpdateValues&quot;)
+    void testUpdateRejectsInvalidValuesAtomically(
+            String newFirst,
+            String newLast,
+            String newPhone,
+            String newAddress,
+            String expectedMessage) {
+        Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+
+        assertThatThrownBy(() -&gt; contact.update(newFirst, newLast, newPhone, newAddress))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(expectedMessage);
+
+        assertThat(contact)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);
+    }
+
+    /**
+     * Supplies updates whose earlier values are valid and different from the stored ones,
+     * followed by one invalid later value.
+     */
+    private static Stream&lt;Arguments&gt; invalidLaterUpdateValues() {
+        return Stream.of(
+                Arguments.of(&quot;Alice&quot;, &quot; &quot;, &quot;0987654321&quot;, &quot;1 Other Road&quot;, &quot;lastName must not be null or blank&quot;),
+                Arguments.of(&quot;Alice&quot;, &quot;Smith&quot;, &quot;12345abcde&quot;, &quot;1 Other Road&quot;, &quot;phone must only contain digits 0-9&quot;),
+                Arguments.of(&quot;Alice&quot;, &quot;Smith&quot;, &quot;0987654321&quot;, &quot; &quot;, &quot;address must not be null or blank&quot;)
+        );
+    }
+
+    /**
+     * Ensures a rejected update does not assign earlier valid values before failing on a later one.
+     * The earlier values differ from the stored ones, so a partial update would be visible.
+     */
+    @ParameterizedTest
+    @MethodSource(&quot;invalidLaterUpdateValues&quot;)
+    void testRejectedUpdateDoesNotAssignEarlierValues(
+            String newFirst,
+            String newLast,
+            String newPhone,
+            String newAddress,
+            String expectedMessage) {
+        Contact contact = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+
+        assertThatThrownBy(() -&gt; contact.update(newFirst, newLast, newPhone, newAddress))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(expectedMessage);
+
+        assertThat(contact)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);
+    }
+
+    /**
+     * Ensures the copy constructor creates a separate contact with the same values.
+     */
+    @Test
+    void testCopyConstructorCopiesEveryField() {
+        Contact original = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+
+        Contact copy = new Contact(original);
+
+        assertThat(copy)
+                .isNotSameAs(original)
+                .hasFieldOrPropertyWithValue(&quot;contactId&quot;, &quot;1&quot;)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);
+    }
+
+    /**
+     * Ensures changing a copy leaves the original contact unchanged.
+     */
+    @Test
+    void testCopyIsIndependentOfOriginal() {
+        Contact original = new Contact(&quot;1&quot;, &quot;firstName&quot;, &quot;lastName&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;);
+        Contact copy = new Contact(original);
+
+        copy.update(&quot;Alice&quot;, &quot;Smith&quot;, &quot;0987654321&quot;, &quot;1 Other Road&quot;);
+
+        assertThat(original)
+                .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;firstName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;lastName&quot;)
+                .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
+                .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);
+    }
+
+    /**
+     * Ensures the copy constructor rejects a null contact with the service&#x27;s message.
+     */
+    @Test
+    void testCopyConstructorRejectsNull() {
+        assertThatThrownBy(() -&gt; new Contact((Contact) null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(&quot;contact must not be null&quot;);
+    }
+}
+</code></pre>
+              </details>
+              <details class="disclosure">
+                <summary>Source identities</summary>
+                <p class="minor">
+                  Original: <code>25f2b2d3bc75a7196e8352929f9898896d9e4f65</code><br />Enhanced:
+                  <code>20f5392</code>
+                </p>
+              </details>
             </div>
-          </details>
-        </section>
-        <section class="case-section" id="resources">
-          <h2>Resources</h2>
-          <ul class="resource-list">
-            <li>
-              <div>
-                <strong>Source package</strong
-                ><span class="minor"
-                  >ZIP, 288 KB. Original and enhanced source, change record, and export notes.</span
-                >
+          </section>
+          <section class="case-section" id="changes">
+            <h2>What changed</h2>
+            <table class="change-table">
+              <thead>
+                <tr>
+                  <th scope="col">Area</th>
+                  <th scope="col">Original</th>
+                  <th scope="col">Enhanced</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Update verification</th>
+                  <td data-label="Original">
+                    The update implementation validated all fields first, but the existing tests could miss an
+                    incorrect partial update.
+                  </td>
+                  <td data-label="Enhanced">
+                    The original test remains. Three new cases change a valid field before a later one fails,
+                    revealing early writes in the faulty example.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <h3>Design decisions</h3>
+            <ul>
+              <li>
+                Change an early, valid field and force a later field to fail. After the exception, compare all
+                four stored fields with their original values.
+              </li>
+              <li>
+                Keep a valid edit as a control. A version that rejects every input would otherwise look safe.
+              </li>
+              <li>
+                I used a deliberately faulty, field-by-field implementation to see whether a test could tell
+                the difference. Both delivered revisions checked the whole update before assigning.
+              </li>
+            </ul>
+            <h3>Alternatives and tradeoffs</h3>
+            <ul class="alternatives">
+              <li>
+                <strong>Check only the exception</strong> <span class="minor">Alternative</span><br />Both
+                implementations throw the expected exception, even when one has already stored the name.
+              </li>
+              <li>
+                <strong>Check the whole record with different earlier values</strong>
+                <span class="minor">Chosen</span><br />The state after rejection reveals the premature
+                assignment.
+              </li>
+            </ul>
+            <h3 id="learning">What I learned</h3>
+            <p>
+              A test that writes Alex over Alex cannot detect that write. Change the proposed name to Jordan
+              and the same premature assignment becomes visible.
+            </p>
+          </section>
+          <section class="case-section" id="evidence">
+            <h2>Evidence and its limits</h2>
+            <div class="evidence">
+              <div class="evidence-row">
+                <strong data-receipt="java-update">Recorded update comparison</strong>
+                <div>
+                  Working update earlier inputs pass 4 of 4, strengthened inputs pass 3 of 3. Deliberately
+                  faulty update earlier inputs pass 4 of 4, strengthened inputs fail 3 of 3.
+                  <p>Recorded Java driver run</p>
+                  <p>
+                    Plain Java driver using two sets of test inputs. No test framework ran in this comparison.
+                  </p>
+                </div>
               </div>
-              <a
-                class="button"
-                href="../downloads/source/contact-service-source.zip"
-                download
-                aria-label="Download source: Contact Service (ZIP)"
-                >Download source</a
-              >
-            </li>
-            <li>
-              <div>
-                <strong>Narrative</strong
-                ><span class="minor"
-                  >Word, 18 KB. Public portfolio edition, adapted from the submitted narrative.</span
-                >
+              <div class="evidence-row">
+                <strong data-receipt="model-parity">Editable browser model comparison</strong>
+                <div>
+                  35 input cases, 70 Java/JavaScript comparisons, zero mismatches
+                  <p>Recorded comparison of Java and JavaScript</p>
+                  <p>
+                    Java 25 and Node 26 ran both versions for each input. The comparison covers only the
+                    checked inputs and excludes the browser interface.
+                  </p>
+                </div>
               </div>
-              <a
-                class="button"
-                href="../downloads/documents/contact-service-narrative.docx"
-                download
-                aria-label="Download Word: Contact Service narrative"
-                >Download Word</a
+              <div class="evidence-row">
+                <strong data-receipt="maven">Recorded Maven suite</strong>
+                <div>
+                  152 tests, zero failures
+                  <p>Historical Maven run</p>
+                  <p>The count covers the complete project test suite, including services beyond Contact.</p>
+                </div>
+              </div>
+              <div class="evidence-row">
+                <strong data-receipt="pit">Recorded PIT result</strong>
+                <div>
+                  101 of 101 mutations killed
+                  <p>Historical mutation test run</p>
+                  <p>
+                    These are the mutations PIT generated in that project run. A perfect score cannot rule out
+                    untested behavior.
+                  </p>
+                </div>
+              </div>
+              <div class="evidence-row">
+                <strong data-receipt="quality">Recorded static and coverage checks</strong>
+                <div>
+                  0 Checkstyle violations. JaCoCo checks met.
+                  <p>Historical Checkstyle and JaCoCo checks</p>
+                  <p>
+                    The archived project build checked style and coverage. Neither check establishes that a
+                    rejected edit leaves every field unchanged.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <h3>Limits</h3>
+            <ul>
+              <li>
+                The deliberately faulty implementation exists only for this comparison. Neither archived
+                edition shipped that version.
+              </li>
+              <li>
+                The added inputs detect the demonstrated early writes. Other failures and concurrent changes
+                need separate tests.
+              </li>
+              <li>
+                The Maven suite, coverage checks and mutation testing come from an archived project build. The
+                Java driver ran separately. I checked the editable JavaScript model against Java on a finite
+                set of inputs.
+              </li>
+            </ul>
+          </section>
+          <aside class="connection" id="continue">
+            <p class="eyebrow">Related investigation</p>
+            <h2>
+              <a href="contact-ownership.html#example"
+                >Who can change a stored contact? <span aria-hidden="true">→</span></a
               >
-            </li>
-          </ul>
-          <p class="minor"><a href="downloads.html">All course materials</a></p>
-        </section>
+            </h2>
+            <div class="case-return">
+              <a class="text-link" href="code-review.html#investigations">All investigations</a>
+              <a class="text-link" href="projects.html#project-contact-service"
+                >Contact Service in Projects</a
+              >
+            </div>
+          </aside>
+        </div>
       </main>
       <footer class="footer">
         <a class="footer-name" href="../index.html"><strong>Justin Guida</strong> Portfolio</a>
         <nav aria-label="Footer">
           <a href="aboutme.html">About</a><a href="contact.html">Contact</a>
-          <a href="downloads.html">Downloads</a>
+          <a href="code-review.html">Engineering Workbench</a>
           <a
             class="github-link"
             href="https://github.com/jguida941"

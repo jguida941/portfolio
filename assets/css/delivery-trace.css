@@ -27,11 +27,11 @@
   font-size: 0.875rem;
 }
 .vd-switch {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 14px;
-  margin: 14px 0 4px;
+  margin: 14px 14px 4px 0;
 }
 .vd-switch > span {
   margin-right: 6px;
@@ -59,9 +59,9 @@
   color: var(--ink-strong);
 }
 .vd-switch button[aria-pressed="true"] {
-  color: #cbe6ff;
-  background: #19334e;
-  border-color: #446c94;
+  color: var(--choice-ink);
+  background: var(--choice-selected);
+  border-color: var(--choice-edge);
 }
 .vd-modes,
 .vd-explain {
@@ -78,7 +78,7 @@
   opacity: 0;
   visibility: hidden;
 }
-.vd-mode h4 {
+.vd-mode h3 {
   margin: 16px 0 0;
   font-size: 0.875rem;
   font-weight: 550;
@@ -309,6 +309,7 @@
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
+    column-gap: 12px;
   }
   .vd-name small {
     grid-row: 2;
@@ -344,19 +345,14 @@
   .vd-trace {
     padding-inline: 12px;
   }
-  .vd-switch > span {
-    flex-basis: 100%;
-    margin: 0;
-  }
-  .vd-switch button {
-    flex: 1 1 0;
-    padding: 6px 8px;
-  }
-  .vd-switch button span {
-    display: block;
-    margin: 2px 0 0;
-  }
   /* One column: each step is a full-width row, so the call stays on one line. */
+  .vd-name {
+    display: block;
+  }
+  .vd-name span {
+    display: block;
+    margin-top: 4px;
+  }
   .vd-lane {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
@@ -403,5 +399,76 @@
 @media (prefers-reduced-motion: reduce) {
   .vd-story * {
     transition: none !important;
+  }
+}
+
+.vd-mode .status-pair {
+  display: none;
+}
+@media (max-width: 890px) {
+  .vd-mode .status-pair {
+    display: grid;
+    margin: 12px 0 16px;
+    border-bottom: 1px solid var(--hairline);
+    padding-bottom: 16px;
+  }
+  .vd-mode .status-pair dd {
+    font-size: clamp(0.9375rem, 4vw, 1.175rem);
+  }
+  /* Keep the reset in the label row, outside the flow of the recorded results. */
+  .vd-trace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .vd-switch {
+    grid-area: 1 / 1 / 2 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 6px 0;
+    gap: 4px 8px;
+  }
+  .vd-switch > span {
+    display: flex;
+    align-items: center;
+    min-height: var(--control);
+    margin: 0;
+  }
+  .vd-switch button {
+    grid-row: 2;
+    align-self: stretch;
+    padding: 8px;
+  }
+  .vd-trace [data-vd-reset] {
+    grid-area: 1 / 2;
+    align-self: start;
+    margin-top: 6px;
+    padding: 0 10px;
+    line-height: 1.2;
+    font-size: 0.9375rem;
+    border-color: transparent;
+  }
+  .vd-modes,
+  .vd-explain {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .vd-mode[aria-hidden] h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .vd-lane + .vd-lane {
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+  }
+}
+@media (max-width: 620px) {
+  .vd-switch button span {
+    display: none;
+  }
+  .vd-name span {
+    margin-top: 6px;
   }
 }
