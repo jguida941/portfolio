@@ -180,7 +180,8 @@
 
 /* A case has one persistent route bar. Keep the experiment in view under it. */
 html:has(.section-nav) {
-  scroll-padding-top: 54px;
+  --section-offset: 54px;
+  scroll-padding-top: var(--section-offset);
 }
 .section-nav {
   position: sticky;
@@ -282,18 +283,26 @@ html:has(.section-nav) {
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   background: #14171c;
 }
-.reader-controls:not([hidden]) + .source-focus-list {
+.reader-controls:not([hidden]) + .reader-body .source-focus-list {
   border: 1px solid #34393e;
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
   overflow: clip;
 }
-.reader-controls:not([hidden]) + .source-focus-list .source-focus {
+.reader-controls:not([hidden]) + .reader-body .source-focus-list .source-focus {
   border: 0;
   border-radius: 0;
 }
-.reader-controls:not([hidden]) + .source-focus-list pre {
+.reader-controls:not([hidden]) + .reader-body .source-focus-list pre {
   border-radius: 0;
   flex: 1;
+}
+/* Keep the active switch and the following file choice reachable even
+   when an enlarged explanation is taller than the remaining window. */
+.reader-controls:focus-within:has([data-read="test"][aria-pressed="true"]) {
+  position: sticky;
+  top: var(--section-offset);
+  z-index: 2;
+  box-shadow: 0 -8px var(--backdrop);
 }
 .source-focus-list.comparing {
   background: #34393e;
@@ -473,8 +482,23 @@ html:has(.section-nav) {
   margin-top: 12px;
   gap: 8px 14px;
 }
+:is(.reader-controls, .line-controls) :is(a, button, select) {
+  scroll-margin-block: 8px;
+}
 .line-controls output {
   font-variant-numeric: tabular-nums;
+}
+.line-controls [data-step-count]::before {
+  content: "· ";
+}
+.line-controls svg {
+  display: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
 }
 .line-controls button {
   border: 1px solid #627287;
@@ -569,28 +593,102 @@ html:has(.section-nav) {
   .source-focus-list.comparing {
     grid-template-columns: minmax(0, 1fr);
   }
+  .reader-body {
+    container-type: inline-size;
+  }
+  .reader-controls:not([hidden]) + .reader-body .source-focus-list {
+    border-radius: 0;
+  }
+  .line-controls {
+    margin: 0;
+    padding: 8px;
+    flex-wrap: nowrap;
+    gap: 12px;
+    background: #14171c;
+    border: 1px solid #34393e;
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  }
+  .comparing pre {
+    scroll-margin-bottom: 4.5rem;
+  }
+  .comparing + .line-controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+  .line-controls button {
+    flex: none;
+    background: #202731;
+    border-color: #455262;
+  }
+  .line-controls output {
+    text-align: center;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .line-controls [data-current-line] {
+    display: block;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+  .line-controls [data-step-count] {
+    font-size: var(--type-label);
+  }
+  .line-controls [data-step-count]::before {
+    content: none;
+  }
+  .line-controls a {
+    flex: none;
+    justify-content: center;
+    min-width: var(--control);
+  }
   .reader-controls {
     gap: 8px;
     padding: 8px;
   }
   .reader-switch {
+    width: 100%;
     gap: 2px;
   }
   .reader-switch svg {
     display: none;
   }
-  .reader-switch {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr 1fr;
-    width: 100%;
-  }
   .reader-switch button {
+    flex: 1 1 auto;
     padding: 6px;
+    white-space: nowrap;
+  }
+  /* Budget for the section nav and two rows of controls. The heading,
+     explanation and optional link size themselves above the scrollable code. */
+  .reader-controls:has([data-read="test"][aria-pressed="true"]) + .reader-body .source-focus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(min(12rem, 47vh), 1fr);
+    min-height: min-content;
+    max-height: calc(100vh - 10.5rem);
+  }
+  .source-focus pre {
+    grid-row: 4;
   }
   .file-choice {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     width: 100%;
+  }
+}
+@container (max-width:20rem) {
+  .line-controls {
+    gap: 6px;
+  }
+  .line-controls output {
+    flex: 1;
+    font-size: var(--type-label);
+  }
+  .line-controls a span {
+    display: none;
+  }
+  .line-controls svg {
+    display: block;
   }
 }
 @media (max-width: 620px) {
@@ -614,21 +712,13 @@ html:has(.section-nav) {
   }
   .source-focus .review-line {
     padding-inline: 3.3em 8px;
-    white-space: break-spaces;
-    word-break: break-all;
   }
   .review-line::before {
     width: 2.7em;
   }
-  .line-controls {
-    justify-content: space-between;
-  }
   .reader-challenge {
     margin-top: 24px;
     padding-left: 14px;
-  }
-  .line-controls a {
-    margin-left: 0;
   }
   .reader-head {
     gap: 4px;

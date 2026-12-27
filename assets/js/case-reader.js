@@ -16,6 +16,7 @@
   const buttons = all(reader, "[data-read]");
   const modes = buttons.map((el) => el.dataset.read);
   const link = reader.querySelector("[data-permalink]");
+  const steps = reader.querySelector(".line-controls");
   const example = document.getElementById(start);
   const evidence = document.getElementById("evidence");
   const proof = document.createElement("p");
@@ -78,7 +79,10 @@
       line.className = "review-line";
       line.dataset.line = Number(snippet.dataset.first) + i;
       line.classList.toggle("marked", marked.includes(Number(line.dataset.line)));
-      line.textContent = text;
+      // Prefer a break at a call or member access to splitting an identifier.
+      // A soft break adds no characters to a copied source line.
+      const parts = text.split(/(?=\(|\.[a-zA-Z_]|::)/);
+      line.append(...parts.flatMap((part, i) => (i ? [document.createElement("wbr"), part] : [part])));
       return line;
     });
     body.replaceChildren(...rows.flatMap((line, i) => (i ? ["\n", line] : [line])));
@@ -94,7 +98,15 @@
     box.scrollTop += mark.top - pane.top - Math.max(0, (box.clientHeight - mark.height) / 2);
   }
 
-  const reflow = new ResizeObserver(() => revealMark(reader.querySelector(".selected-line")));
+  // A shorter window can hide a mark without changing its pane's size.
+  function followStep() {
+    if (document.activeElement?.matches("[data-step]:focus-visible")) showLine(true);
+  }
+  window.addEventListener("resize", followStep);
+  const reflow = new ResizeObserver(() => {
+    revealMark(reader.querySelector(".selected-line"));
+    followStep();
+  });
 
   function fromURL() {
     const address = new URL(location.href);
@@ -192,8 +204,10 @@
     const shelf = reader.querySelector(".source-focus-list");
     shelf.classList.toggle("comparing", show.length === 2);
     for (const [id, snippet] of snippets) snippet.hidden = !show.includes(id);
-    // Reading and focus order follow the comparison, including at narrow widths.
-    for (const id of show) shelf.append(snippets.get(id));
+    // Moving a pane resets its scroll position. Only reorder a reversed pair.
+    if (show.length === 2 && shelf.querySelector("[data-code]:not([hidden])") !== snippets.get(compare)) {
+      snippets.get(main).before(snippets.get(compare));
+    }
     points = all(shelf, "[data-code]:not([hidden]) .marked");
     // A scenario can start in the middle of a shared test. Explicit exploration
     // (including a copied line) wins over that starting point.
@@ -209,8 +223,9 @@
     reflow.disconnect();
     reflow.observe(active.closest("pre"));
     reflow.observe(active.closest("code"));
-    reader.querySelector("[data-position]").textContent =
-      "Line " + active.dataset.line + " · " + (points.indexOf(active) + 1) + " of " + points.length;
+    reader.querySelector("[data-current-line]").textContent = "Line " + active.dataset.line;
+    reader.querySelector("[data-step-count]").textContent =
+      points.indexOf(active) + 1 + " of " + points.length;
     for (const button of all(reader, "[data-step]")) button.disabled = points.length < 2;
     const url = address({ ...state, file: menu.value, line: active.dataset.line });
     url.hash = "source";
@@ -254,20 +269,49 @@
     example.scrollIntoView();
   }
 
-  function showLine() {
+  // The inner scroll already exposes the mark. Move the page only as far
+  // as needed, keeping the explanation with its source when it fits.
+  function showLine(stepping = false) {
     const line = reader.querySelector(".selected-line");
-    const rect = line.getBoundingClientRect();
-    const nav = document.querySelector(".section-nav");
-    if (rect.bottom > innerHeight - 12 || rect.top < nav.offsetHeight) {
-      line.scrollIntoView({ block: "nearest", behavior: "instant" });
-    }
+    const bar = getComputedStyle(steps);
+    const pinned = bar.position === "sticky";
+    const top = document.querySelector(".section-nav").offsetHeight + 12;
+    const excerpt = line.closest("[data-code]").getBoundingClientRect();
+    const pane = line.closest("pre").getBoundingClientRect();
+    const reserve = pinned
+      ? steps.offsetHeight
+      : stepping
+        ? steps.getBoundingClientRect().bottom - excerpt.bottom
+        : 0;
+    const bottom = innerHeight - reserve;
+    const room = bottom - top - 12;
+    const target =
+      stepping && excerpt.height <= room
+        ? excerpt
+        : stepping && pane.height <= room
+          ? pane
+          : line.getBoundingClientRect();
+    // A stacked excerpt ends at the controls. Otherwise reveal the nearest edge.
+    const end = stepping && !pinned ? excerpt.bottom : target.bottom;
+    const shift =
+      pinned && target === excerpt
+        ? excerpt.bottom - bottom
+        : Math.min(target.top - top, Math.max(0, end - bottom + 12));
+    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
   }
 
   demonstration.bind(choose, reset);
   for (const button of buttons) {
     button.onclick = () => {
       commit({ ...current, view: button.dataset.read, file: null, line: null }, { hash: "source" });
-      if (current.view === "test") showLine();
+      // Keep the Test control in the tab order. A wrapped assertion can be
+      // taller than the pane that actually displays it.
+      if (current.view === "test") {
+        reader
+          .querySelector(".selected-line")
+          .closest("pre")
+          .scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
     };
   }
   menu.onchange = () =>
@@ -278,7 +322,7 @@
       const next = points[(index + Number(button.dataset.step) + points.length) % points.length];
       const file = next.closest("[data-code]").dataset.code;
       commit({ ...current, file, line: Number(next.dataset.line) }, { replace: true, hash: "source" });
-      next.scrollIntoView({ block: "nearest" });
+      showLine(true);
     };
   }
   for (const a of all(reader, "[data-more]")) {
@@ -307,7 +351,7 @@
   const original = fromURL();
   reader.querySelector(".reader-controls").hidden = false;
   render(original, true);
-  reader.querySelector(".line-controls").hidden = false;
+  steps.hidden = false;
   // Native fragment navigation keeps the active example. The draft is local to
   // this history entry and is never put into an address or a shared line link.
   window.addEventListener("popstate", () => {
@@ -336,6 +380,6 @@
       (location.hash === "#source" || location.hash.startsWith("#read-")) &&
       (current.view === "test" || current.line)
     )
-      requestAnimationFrame(showLine);
+      requestAnimationFrame(() => showLine());
   });
 })();

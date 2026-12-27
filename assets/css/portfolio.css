@@ -1899,7 +1899,7 @@ a.graph-node:focus-visible rect {
 .project-studies > div {
   display: grid;
   gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   margin-top: 32px;
 }
 .project-studies article {
@@ -1909,11 +1909,9 @@ a.graph-node:focus-visible rect {
 .project-investigation {
   margin: 10px 0 0;
 }
-.project-investigation a,
-.gallery-hero .text-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control);
+.project-investigation a {
+  gap: 0.375rem;
+  scroll-margin-block: 0.5rem;
 }
 
 /* One pair of recorded states on Home and the delivery case. */

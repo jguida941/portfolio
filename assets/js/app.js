@@ -28,6 +28,28 @@
   const demos = filters.querySelector(".demo-filter");
   const empty = document.querySelector(".empty-filter");
 
+  // Changing gallery columns can move the focused question several screens.
+  // Some browsers scroll during reflow before resize. Only record a visitor's
+  // scroll at the last settled width, so we never pull them back to the list.
+  let reviewWidth = window.innerWidth;
+  let visibleReview;
+  function rememberReview() {
+    const link = document.activeElement;
+    if (!link?.matches(".project-investigation a:focus-visible")) return;
+    const { top, bottom } = link.getBoundingClientRect();
+    visibleReview = bottom > 0 && top < window.innerHeight ? link : null;
+  }
+  document.addEventListener("focusin", rememberReview);
+  document.addEventListener("scroll", () => {
+    if (window.innerWidth === reviewWidth) rememberReview();
+  });
+  window.addEventListener("resize", () => {
+    reviewWidth = window.innerWidth;
+    if (visibleReview === document.activeElement) {
+      visibleReview.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  });
+
   function filterProjects(animate = false) {
     const selected = category.value;
     const onlyDemos = demos.getAttribute("aria-pressed") === "true";

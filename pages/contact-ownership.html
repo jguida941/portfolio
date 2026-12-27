@@ -10,10 +10,10 @@
     <meta name="color-scheme" content="dark" />
     <title>Who can change a stored contact? | Justin Guida</title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=2607b3b54217" />
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=0bfea0d90825" />
     <script src="../assets/js/portfolio.js?v=482fcb5c975d" defer></script>
-    <link rel="stylesheet" href="../assets/css/investigation.css?v=45b584ed0646" />
-    <script src="../assets/js/case-reader.js?v=5a7ef2e71811" defer></script>
+    <link rel="stylesheet" href="../assets/css/investigation.css?v=05a0d9b8a249" />
+    <script src="../assets/js/case-reader.js?v=511e9b535a3d" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -367,93 +367,96 @@
                   </select></label
                 >
               </div>
-              <div class="source-focus-list">
-                <article
-                  class="source-focus"
-                  id="read-put"
-                  data-code="put"
-                  data-first="87"
-                  data-marks="87 88"
-                >
-                  <h3>ContactService.java · Enhanced · 87–88</h3>
-                  <p>Copy on insertion so the caller cannot rewrite the stored object later.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactService.java · Enhanced · 87–88"
-                  ><code>final Contact stored = new Contact(contact);
+              <div class="reader-body">
+                <div class="source-focus-list">
+                  <article
+                    class="source-focus"
+                    id="read-put"
+                    data-code="put"
+                    data-first="87"
+                    data-marks="87 88"
+                  >
+                    <h3>ContactService.java · Enhanced · 87–88</h3>
+                    <p>Copy on insertion so the caller cannot rewrite the stored object later.</p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactService.java · Enhanced · 87–88"
+                    ><code>final Contact stored = new Contact(contact);
 return database.putIfAbsent(stored.getContactId(), stored) == null;</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-put-old"
-                  data-code="put-old"
-                  data-first="82"
-                  data-marks="83"
-                >
-                  <h3>ContactService.java · Original · 82–84</h3>
-                  <p>The map originally stored the caller’s object itself.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactService.java · Original · 82–84"
-                  ><code>    }
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-put-old"
+                    data-code="put-old"
+                    data-first="82"
+                    data-marks="83"
+                  >
+                    <h3>ContactService.java · Original · 82–84</h3>
+                    <p>The map originally stored the caller’s object itself.</p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactService.java · Original · 82–84"
+                    ><code>    }
     return database.putIfAbsent(contact.getContactId(), contact) == null;
 }</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-get"
-                  data-code="get"
-                  data-first="156"
-                  data-marks="158 160"
-                >
-                  <h3>ContactService.java · Enhanced · 156–161</h3>
-                  <p>A separate copy of each value protects the store after a read.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactService.java · Enhanced · 156–161"
-                  ><code>public Map&lt;String, Contact&gt; getDatabase() {
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-get"
+                    data-code="get"
+                    data-first="156"
+                    data-marks="158 160"
+                  >
+                    <h3>ContactService.java · Enhanced · 156–161</h3>
+                    <p>A separate copy of each value protects the store after a read.</p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactService.java · Enhanced · 156–161"
+                    ><code>public Map&lt;String, Contact&gt; getDatabase() {
     return database.entrySet().stream()
             .collect(Collectors.toUnmodifiableMap(
                     Map.Entry::getKey,
                     entry -&gt; new Contact(entry.getValue())));
 }</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-get-old"
-                  data-code="get-old"
-                  data-first="148"
-                  data-marks="149"
-                >
-                  <h3>ContactService.java · Original · 148–150</h3>
-                  <p>Map.copyOf protects entries from removal but shares the mutable contacts inside them.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactService.java · Original · 148–150"
-                  ><code>public Map&lt;String, Contact&gt; getDatabase() {
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-get-old"
+                    data-code="get-old"
+                    data-first="148"
+                    data-marks="149"
+                  >
+                    <h3>ContactService.java · Original · 148–150</h3>
+                    <p>
+                      Map.copyOf protects entries from removal but shares the mutable contacts inside them.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactService.java · Original · 148–150"
+                    ><code>public Map&lt;String, Contact&gt; getDatabase() {
     return Map.copyOf(database);
 }</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-update"
-                  data-code="update"
-                  data-first="132"
-                  data-marks="133 139"
-                >
-                  <h3>ContactService.java · Enhanced · 132–140</h3>
-                  <p>
-                    The service still owns a writable record. A valid change goes through the update method.
-                  </p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactService.java · Enhanced · 132–140"
-                  ><code>final String normalizedId = contactId.trim();
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-update"
+                    data-code="update"
+                    data-first="132"
+                    data-marks="133 139"
+                  >
+                    <h3>ContactService.java · Enhanced · 132–140</h3>
+                    <p>
+                      The service still owns a writable record. A valid change goes through the update method.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactService.java · Enhanced · 132–140"
+                    ><code>final String normalizedId = contactId.trim();
 final Contact contact = database.get(normalizedId);
 if (contact == null) {
     return false;
@@ -462,21 +465,21 @@ if (contact == null) {
 // Delegate to Contact so validation happens once and failed validation changes nothing
 contact.update(firstName, lastName, phone, address);
 return true;</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-prior-update"
-                  data-code="prior-update"
-                  data-first="127"
-                  data-marks="128 134"
-                >
-                  <h3>ContactService.java · Original · 127–135</h3>
-                  <p>The earlier service also delegates to the contact after it finds the key.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactService.java · Original · 127–135"
-                  ><code>final String normalizedId = contactId.trim();
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-prior-update"
+                    data-code="prior-update"
+                    data-first="127"
+                    data-marks="128 134"
+                  >
+                    <h3>ContactService.java · Original · 127–135</h3>
+                    <p>The earlier service also delegates to the contact after it finds the key.</p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactService.java · Original · 127–135"
+                    ><code>final String normalizedId = contactId.trim();
 final Contact contact = database.get(normalizedId);
 if (contact == null) {
     return false;
@@ -485,45 +488,48 @@ if (contact == null) {
 // Delegate to Contact so validation happens once and the change is atomic
 contact.update(firstName, lastName, phone, address);
 return true;</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-map-test"
-                  data-code="map-test"
-                  data-first="328"
-                  data-marks="332 334"
-                >
-                  <h3>ContactServiceTest.java · Enhanced · 328–334</h3>
-                  <p>
-                    The recorded action removes one key. This related test tries clearing the map, then checks
-                    that key 100 survived. Neither action edits a contact inside the map.
-                  </p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactServiceTest.java · Enhanced · 328–334"
-                  ><code>void testGetDatabaseReturnsUnmodifiableMap() {
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-map-test"
+                    data-code="map-test"
+                    data-first="328"
+                    data-marks="332 334"
+                  >
+                    <h3>ContactServiceTest.java · Enhanced · 328–334</h3>
+                    <p>
+                      The map rejects both attempts. The recording tries to remove one key. This test tries to
+                      clear the map and checks that key 100 remains.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactServiceTest.java · Enhanced · 328–334"
+                    ><code>void testGetDatabaseReturnsUnmodifiableMap() {
     ContactService service = ContactService.getInstance();
     service.addContact(new Contact(&quot;100&quot;, &quot;Justin&quot;, &quot;Guida&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;));
 
     assertThatThrownBy(() -&gt; service.getDatabase().clear())
             .isInstanceOf(UnsupportedOperationException.class);
     assertThat(service.getDatabase()).containsOnlyKeys(&quot;100&quot;);</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-caller-test"
-                  data-code="caller-test"
-                  data-first="265"
-                  data-marks="268 273 274"
-                >
-                  <h3>ContactServiceTest.java · Enhanced · 265–275</h3>
-                  <p>Edit the object the caller kept. Read the saved contact again and check its name.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactServiceTest.java · Enhanced · 265–275"
-                  ><code>service.addContact(callerContact);
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-caller-test"
+                    data-code="caller-test"
+                    data-first="265"
+                    data-marks="268 273 274"
+                  >
+                    <h3>ContactServiceTest.java · Enhanced · 265–275</h3>
+                    <p>
+                      The test changes Justin to Mallory on the caller’s object. In the recording, the
+                      original service picks up the edit to Mia. The enhanced service keeps Ada.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactServiceTest.java · Enhanced · 265–275"
+                    ><code>service.addContact(callerContact);
 
 // Change every mutable field on the caller&#x27;s object
 callerContact.setFirstName(&quot;Mallory&quot;);
@@ -534,24 +540,24 @@ callerContact.setAddress(&quot;1 Changed Road&quot;);
 assertThat(service.getDatabase().get(&quot;100&quot;))
         .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;Justin&quot;)
         .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Guida&quot;)</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-return-test"
-                  data-code="return-test"
-                  data-first="289"
-                  data-marks="291 296 297 298"
-                >
-                  <h3>ContactServiceTest.java · Enhanced · 289–301</h3>
-                  <p>
-                    The test edits a returned contact and checks the saved name in a fresh lookup. It uses
-                    Justin and Mallory. The recorded example uses Ada and Mia.
-                  </p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactServiceTest.java · Enhanced · 289–301"
-                  ><code>// Change every mutable field on a returned contact
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-return-test"
+                    data-code="return-test"
+                    data-first="289"
+                    data-marks="291 296 297 298"
+                  >
+                    <h3>ContactServiceTest.java · Enhanced · 289–301</h3>
+                    <p>
+                      The test edits a returned contact and checks the saved name in a fresh lookup. It uses
+                      Justin and Mallory. The recorded example uses Ada and Mia.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactServiceTest.java · Enhanced · 289–301"
+                    ><code>// Change every mutable field on a returned contact
 Contact returned = service.getDatabase().get(&quot;100&quot;);
 returned.setFirstName(&quot;Mallory&quot;);
 returned.setLastName(&quot;Jones&quot;);
@@ -564,21 +570,24 @@ assertThat(service.getDatabase().get(&quot;100&quot;))
         .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Guida&quot;)
         .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
         .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-update-test"
-                  data-code="update-test"
-                  data-first="131"
-                  data-marks="132 141 144 147"
-                >
-                  <h3>ContactServiceTest.java · Enhanced · 131–147</h3>
-                  <p>The service must still report success and save the allowed update.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactServiceTest.java · Enhanced · 131–147"
-                  ><code>// Update the contact&#x27;s mutable fields
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-update-test"
+                    data-code="update-test"
+                    data-first="131"
+                    data-marks="132 141 144 147"
+                  >
+                    <h3>ContactServiceTest.java · Enhanced · 131–147</h3>
+                    <p>
+                      A valid update must reach storage. This test checks for Sebastian after the update. The
+                      recording saves Mia.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactServiceTest.java · Enhanced · 131–147"
+                    ><code>// Update the contact&#x27;s mutable fields
 boolean updated = contactService.updateContact(
         &quot;100&quot;,
         &quot;Sebastian&quot;,
@@ -595,21 +604,24 @@ assertThat(contactService.getDatabase().get(&quot;100&quot;))
         .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Walker&quot;)
         .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;0987654321&quot;)
         .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;1234 Test Street&quot;);</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-rejected-test"
-                  data-code="rejected-test"
-                  data-first="309"
-                  data-marks="313 315 318"
-                >
-                  <h3>ContactServiceTest.java · Enhanced · 309–321</h3>
-                  <p>Check the stored name after a proposed name passes but the phone fails.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactServiceTest.java · Enhanced · 309–321"
-                  ><code>void testRejectedServiceUpdateLeavesStoredContactUnchanged() {
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-rejected-test"
+                    data-code="rejected-test"
+                    data-first="309"
+                    data-marks="313 315 318"
+                  >
+                    <h3>ContactServiceTest.java · Enhanced · 309–321</h3>
+                    <p>
+                      An invalid phone must leave the saved name alone. This test keeps Justin after an
+                      attempted change to Alice. The recording keeps Ada.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactServiceTest.java · Enhanced · 309–321"
+                    ><code>void testRejectedServiceUpdateLeavesStoredContactUnchanged() {
     ContactService service = ContactService.getInstance();
     service.addContact(new Contact(&quot;100&quot;, &quot;Justin&quot;, &quot;Guida&quot;, &quot;1234567890&quot;, &quot;7622 Main Street&quot;));
 
@@ -622,21 +634,24 @@ assertThat(contactService.getDatabase().get(&quot;100&quot;))
             .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Guida&quot;)
             .hasFieldOrPropertyWithValue(&quot;phone&quot;, &quot;1234567890&quot;)
             .hasFieldOrPropertyWithValue(&quot;address&quot;, &quot;7622 Main Street&quot;);</code></pre>
-                </article>
-                <article
-                  class="source-focus"
-                  id="read-read-test"
-                  data-code="read-test"
-                  data-first="62"
-                  data-marks="67 68 70"
-                >
-                  <h3>ContactServiceTest.java · Enhanced · 62–71</h3>
-                  <p>The snapshot should have the same field values and a separate object identity.</p>
-                  <pre
-                    tabindex="0"
-                    role="group"
-                    aria-label="ContactServiceTest.java · Enhanced · 62–71"
-                  ><code>boolean added = contactService.addContact(contact);
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-read-test"
+                    data-code="read-test"
+                    data-first="62"
+                    data-marks="67 68 70"
+                  >
+                    <h3>ContactServiceTest.java · Enhanced · 62–71</h3>
+                    <p>
+                      Both versions return Ada before any edit. This test uses Justin and goes further. It
+                      checks that the returned contact is a separate object.
+                    </p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="ContactServiceTest.java · Enhanced · 62–71"
+                    ><code>boolean added = contactService.addContact(contact);
 
 // addContact(...) should return true for a new contactId
 // the service stores its own copy with the same values
@@ -646,13 +661,26 @@ assertThat(contactService.getDatabase().get(&quot;100&quot;))
         .hasFieldOrPropertyWithValue(&quot;contactId&quot;, &quot;100&quot;)
         .hasFieldOrPropertyWithValue(&quot;firstName&quot;, &quot;Justin&quot;)
         .hasFieldOrPropertyWithValue(&quot;lastName&quot;, &quot;Guida&quot;)</code></pre>
-                </article>
-              </div>
-              <div class="line-controls" hidden>
-                <button type="button" data-step="-1" aria-label="Previous highlighted line">↑</button>
-                <output data-position></output
-                ><button type="button" data-step="1" aria-label="Next highlighted line">↓</button>
-                <a class="text-link" href="#source" data-permalink>Link to line</a>
+                  </article>
+                </div>
+                <div class="line-controls" hidden>
+                  <button type="button" data-step="-1" aria-label="Previous highlighted line">↑</button>
+                  <output data-position><span data-current-line></span> <span data-step-count></span></output
+                  ><button type="button" data-step="1" aria-label="Next highlighted line">↓</button>
+                  <a
+                    class="text-link"
+                    href="#source"
+                    data-permalink
+                    aria-label="Link to line"
+                    title="Link to line"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"
+                      /></svg
+                    ><span>Link to line</span></a
+                  >
+                </div>
               </div>
               <div class="reader-challenge" id="challenge">
                 <div class="reader-head">
