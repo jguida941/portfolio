@@ -108,6 +108,8 @@
       event.preventDefault();
       trigger = link;
       caption.textContent = link.closest("figure")?.querySelector("figcaption")?.textContent || "";
+      // Give the native dialog its return target even for pointer activation.
+      link.focus({ preventScroll: true });
       dialog.showModal();
       load();
       close.focus();
@@ -115,10 +117,11 @@
   );
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
+    // A queued close can follow the next action or a new image.
+    if (dialog.open) return;
     request += 1;
     window.clearTimeout(timeout);
     media.replaceChildren();
-    trigger?.focus();
   });
 })();
 
@@ -143,8 +146,9 @@ document.querySelectorAll("[data-switcher]").forEach((root) => {
         panel.setAttribute("aria-hidden", String(!selected));
       } else panel.hidden = !selected;
     });
-    for (const caption of root.querySelectorAll("[data-caption]"))
-      caption.hidden = caption.dataset.caption !== panels[index].id;
+    // Only one panel fits in the address. Keep the other choice on this visit.
+    const id = panels[index].id;
+    history.replaceState({ ...history.state, [root.id]: id }, "", focus ? "#" + id : location.href);
     if (focus) tabs[index].focus();
   };
   tabs.forEach((tab, i) => {
@@ -152,7 +156,7 @@ document.querySelectorAll("[data-switcher]").forEach((root) => {
     panels[i].setAttribute("role", "tabpanel");
     panels[i].setAttribute("aria-labelledby", tab.id);
     panels[i].tabIndex = 0;
-    tab.addEventListener("click", () => select(i));
+    tab.addEventListener("click", () => select(i, true));
     tab.addEventListener("keydown", (event) => {
       const next = {
         ArrowRight: (i + 1) % tabs.length,
@@ -169,9 +173,16 @@ document.querySelectorAll("[data-switcher]").forEach((root) => {
     const target = document.getElementById(location.hash.slice(1));
     return panels.findIndex((panel) => target && panel.contains(target));
   };
-  const active = destination();
   const initial = tabs.findIndex((tab) => tab.dataset.perspectiveTab === root.dataset.perspectiveDefault);
-  select(active >= 0 ? active : Math.max(initial, 0));
+  const restore = () => {
+    const active = destination();
+    const saved = panels.findIndex((panel) => panel.id === history.state?.[root.id]);
+    select(active >= 0 ? active : saved >= 0 ? saved : Math.max(initial, 0));
+  };
+  restore();
+  window.addEventListener("popstate", (event) => {
+    if (event.state) restore();
+  });
   if (root.hasAttribute("data-perspective")) {
     document.querySelectorAll("[data-perspective-target]").forEach((link) => {
       const i = tabs.findIndex((tab) => tab.dataset.perspectiveTab === link.dataset.perspectiveTarget);

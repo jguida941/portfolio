@@ -13,7 +13,8 @@
     for (const note of notes) note.setAttribute("aria-hidden", String(note.dataset.vdNote !== mode));
   }
   const study = trace.closest("[data-investigation]");
-  let choose = (mode) => show(buttons.find((button) => button.dataset.vdMode === mode));
+  const display = (mode) => show(buttons.find((button) => button.dataset.vdMode === mode) || buttons[0]);
+  let choose = display;
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => choose(button.dataset.vdMode));
     button.addEventListener("keydown", (event) => {
@@ -27,7 +28,7 @@
   });
   if (study) {
     study.caseExample = {
-      show: choose,
+      show: display,
       bind(select, reset) {
         choose = select;
         const control = trace.querySelector("[data-vd-reset]");
@@ -37,8 +38,16 @@
       }
     };
   } else {
-    const requested = new URL(location.href).searchParams.get("input");
-    show(buttons.find((button) => button.dataset.vdMode === requested) || buttons[0]);
+    // Only the public mode belongs in the return URL. Leave the featured tab intact.
+    choose = (mode) => {
+      display(mode);
+      const url = new URL(location.href);
+      url.searchParams.set("input", mode);
+      history.replaceState(history.state, "", url);
+    };
+    const restore = () => display(new URL(location.href).searchParams.get("input"));
+    restore();
+    window.addEventListener("popstate", restore);
     group.hidden = false;
   }
 })();

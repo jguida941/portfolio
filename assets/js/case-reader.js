@@ -4,7 +4,10 @@
   "use strict";
   const study = document.querySelector("[data-investigation]");
   const reader = study.querySelector(".case-reader");
-  const { initial, revealing, start } = reader.dataset;
+  const { initial, start } = reader.dataset;
+  const hero = document.querySelector(".case-hero .primary");
+  const inputOf = (link) => new URL(link.href).searchParams.get("input");
+  const revealing = inputOf(hero);
   const all = (root, selector) => [...root.querySelectorAll(selector)];
   const indexed = (selector, key) => new Map(all(reader, selector).map((el) => [el.dataset[key], el]));
   const paths = indexed("[data-path]", "path");
@@ -36,17 +39,13 @@
         example.querySelector("[data-reveal]").onclick = (event) =>
           choose(event.currentTarget.dataset.reveal);
         example.querySelector(".case-reset").onclick = reset;
-        for (const route of routes) {
-          route.addEventListener("click", () => choose(route.getAttribute("href").slice(5)));
-        }
         example.querySelector(".observation-actions").hidden = false;
         const summary = example.querySelector("[data-course-summary]");
         if (summary) summary.hidden = false;
       },
       show(input) {
         const action = example.querySelector("[data-reveal]");
-        const next =
-          input === revealing ? paths.get(input).querySelector("[data-try]").dataset.try : revealing;
+        const next = input === revealing ? inputOf(paths.get(input).querySelector("[data-try]")) : revealing;
         action.dataset.reveal = next;
         action.textContent = "Try “" + paths.get(next).querySelector("strong").textContent + "” →";
         choice.value = input;
@@ -98,13 +97,28 @@
   const reflow = new ResizeObserver(() => revealMark(reader.querySelector(".selected-line")));
 
   function fromURL() {
-    const { searchParams: q, hash } = new URL(location.href);
+    const address = new URL(location.href);
+    const { searchParams: q, hash } = address;
     const node = hash.startsWith("#why-") ? hash.slice(5) : null;
-    const requested = paths.has(node) ? node : q.get("input");
+    // Resolve the incoming link once, even on paste or open-in-new-tab.
+    // A course link chooses a new example. Discard the previous excerpt
+    // and persist the course before a section link replaces the fragment.
+    if (paths.has(node) && document.getElementById(hash.slice(1))) {
+      q.set("input", node);
+      for (const key of ["review", "file", "line"]) q.delete(key);
+    } else if (hash.startsWith("#proof-") && !q.has("input")) {
+      // Never infer an example from a receipt shared by several inputs.
+      const matching = [...paths.values()].filter((path) => path.dataset.proof === hash.slice(7));
+      if (matching.length === 1) q.set("input", matching[0].dataset.path);
+    }
+    // An explicit excerpt must also survive the next section link.
+    if (hash.startsWith("#read-") && snippets.has(hash.slice(6))) q.set("file", hash.slice(6));
+    if (address.href !== location.href) history.replaceState(history.state, "", address);
+    const requested = q.get("input");
     const draft = history.state?.draft;
     const input = paths.has(requested) && (requested !== "custom" || draft) ? requested : initial;
     const view = q.get("review");
-    const file = hash.startsWith("#read-") ? hash.slice(6) : q.get("file");
+    const file = q.get("file");
     return {
       input,
       draft,
@@ -224,8 +238,16 @@
     choose(initial);
   }
 
-  function jump(input) {
-    commit({ input, view: "code", run: Boolean(demonstration.runnable) }, { activate: true, hash: start });
+  function ordinaryClick(event) {
+    return !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0;
+  }
+
+  function jump(event) {
+    if (!ordinaryClick(event)) return;
+    event.preventDefault();
+    const link = event.currentTarget;
+    const run = new URL(link.href).searchParams.get("run") === "1";
+    commit({ input: inputOf(link), view: "code", run }, { activate: true, hash: start });
     const heading = example.querySelector("h2");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -261,6 +283,7 @@
   }
   for (const a of all(reader, "[data-more]")) {
     a.onclick = (event) => {
+      if (!ordinaryClick(event)) return;
       event.preventDefault();
       commit({ ...current, view: "code", file: a.dataset.more, line: null }, { hash: "source" });
       const heading = snippets.get(a.dataset.more).querySelector("h3");
@@ -269,17 +292,18 @@
       showLine();
     };
   }
-  for (const a of all(reader, "[data-try]")) {
-    a.onclick = (event) => {
-      event.preventDefault();
-      jump(a.dataset.try);
-    };
-  }
-  const hero = document.querySelector(".case-hero .primary");
-  hero.onclick = (event) => {
+  for (const link of [hero, ...all(reader, "[data-try]")]) link.onclick = jump;
+  // After replaceState, Firefox can resolve a relative section link against
+  // the earlier query. Change just the fragment of the current address.
+  // Native traversal still owns scrolling, focus, Back and modified clicks.
+  study.closest("main").addEventListener("click", (event) => {
+    if (event.defaultPrevented || !ordinaryClick(event) || !location.search) return;
+    const link = event.target.closest('a[href^="#"]');
+    const hash = link?.getAttribute("href");
+    if (!hash || hash === location.hash) return;
     event.preventDefault();
-    jump(revealing);
-  };
+    location.hash = hash;
+  });
   const original = fromURL();
   reader.querySelector(".reader-controls").hidden = false;
   render(original, true);
@@ -299,8 +323,19 @@
     render(state, true);
   });
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) render(fromURL(), true);
-    else if (location.hash === "#source" && (current.view === "test" || current.line))
+    if (event.persisted) return render(fromURL(), true);
+    // Firefox can resolve a deep receipt against the taller static page.
+    // Correct a missed arrival after enhancement, never an existing reading position.
+    const receipt = evidence.querySelector("[data-receipt]:target");
+    if (receipt && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+      const rect = receipt.getBoundingClientRect();
+      if (rect.top < document.querySelector(".section-nav").offsetHeight || rect.bottom > innerHeight) {
+        receipt.scrollIntoView({ behavior: "instant" });
+      }
+    } else if (
+      (location.hash === "#source" || location.hash.startsWith("#read-")) &&
+      (current.view === "test" || current.line)
+    )
       requestAnimationFrame(showLine);
   });
 })();

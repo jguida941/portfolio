@@ -194,7 +194,6 @@
   }
 
   root.closest("[data-investigation]").caseExample = {
-    runnable: true,
     bind(choose, clear) {
       const compare = (id) => {
         choose(id, true, id === "custom" ? values() : null);

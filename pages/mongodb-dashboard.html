@@ -11,9 +11,9 @@
     <title>Does an empty table mean nothing matched? | Justin Guida</title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
     <link rel="stylesheet" href="../assets/css/portfolio.css?v=2607b3b54217" />
-    <script src="../assets/js/portfolio.js?v=342890353178" defer></script>
-    <link rel="stylesheet" href="../assets/css/investigation.css?v=8dae870f5b95" />
-    <script src="../assets/js/case-reader.js?v=d1831a9c26f4" defer></script>
+    <script src="../assets/js/portfolio.js?v=482fcb5c975d" defer></script>
+    <link rel="stylesheet" href="../assets/css/investigation.css?v=45b584ed0646" />
+    <script src="../assets/js/case-reader.js?v=5a7ef2e71811" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -49,7 +49,7 @@
           </p>
           <p class="meta-line">Python · MongoDB · PyMongo · Dash · Jupyter</p>
           <div class="actions">
-            <a class="button primary" href="#example"
+            <a class="button primary" href="mongodb-dashboard.html?input=outage#example"
               >See database outage
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
                 <path
@@ -71,7 +71,6 @@
         </nav>
         <div class="investigation" data-investigation="mongodb-dashboard">
           <section class="case-section" id="example" data-recorded>
-            <p class="section-kicker">Recorded browser and Python results</p>
             <h2>What should the dashboard tell you?</h2>
             <p>
               Compare Water plus Cat with the recorded database outage. Both leave an empty table. Which
@@ -91,6 +90,7 @@
               </div>
               <div aria-live="polite" aria-atomic="true">
                 <article data-observation="water">
+                  <div class="section-kicker">Historical local database and browser run</div>
                   <h3>Water profile</h3>
                   <dl data-reader-result>
                     <div>
@@ -105,6 +105,7 @@
                   <p>A page is a window into a larger result.</p>
                 </article>
                 <article data-observation="empty">
+                  <div class="section-kicker">Historical local database and browser run</div>
                   <h3>Water plus Cat</h3>
                   <dl data-reader-result>
                     <div>
@@ -119,6 +120,7 @@
                   <p>The database answered. The active profile restricts the search to dogs.</p>
                 </article>
                 <article data-observation="outage">
+                  <div class="section-kicker">Historical local database and browser run</div>
                   <h3>Database stopped</h3>
                   <dl data-reader-result>
                     <div>
@@ -167,7 +169,7 @@
             </div>
           </section>
           <section class="case-section" id="source">
-            <div class="case-reader" data-initial="water" data-revealing="outage" data-start="example">
+            <div class="case-reader" data-initial="water" data-start="example">
               <div class="reader-head">
                 <h2>Review the code and tests</h2>
                 <a class="text-link" href="#example">Back to example ↑</a>
@@ -433,7 +435,9 @@ return rows, chart, total, page_count, current</code></pre>
                       The first page holds ten records. The separate count tells the reader there are more.
                       Add a filter that conflicts with the profile.
                     </p>
-                    <a class="text-link" href="#example" data-try="empty">Try Water plus Cat →</a>
+                    <a class="text-link" href="mongodb-dashboard.html?input=empty#example" data-try
+                      >Try Water plus Cat →</a
+                    >
                   </div>
                   <div
                     class="review-path"
@@ -451,7 +455,9 @@ return rows, chart, total, page_count, current</code></pre>
                       This query succeeded. The Water profile needs a dog, so combining it with Cat yields no
                       records. Compare a stopped database.
                     </p>
-                    <a class="text-link" href="#example" data-try="outage">Try Database stopped →</a>
+                    <a class="text-link" href="mongodb-dashboard.html?input=outage#example" data-try
+                      >Try Database stopped →</a
+                    >
                   </div>
                   <div
                     class="review-path"
@@ -470,7 +476,9 @@ return rows, chart, total, page_count, current</code></pre>
                       Both runs show zero rows. Only the status tells a reader whether to change the filter or
                       retry the connection.
                     </p>
-                    <a class="text-link" href="#example" data-try="empty">Try Water plus Cat →</a>
+                    <a class="text-link" href="mongodb-dashboard.html?input=empty#example" data-try
+                      >Try Water plus Cat →</a
+                    >
                   </div>
                 </div>
               </div>
@@ -1059,7 +1067,9 @@ def load_page(db, rescue_query, filter_query, sort_by, page, page_size):
             <h2>Evidence and its limits</h2>
             <div class="evidence">
               <div class="evidence-row">
-                <strong data-receipt="availability">Page totals, empty results and outages</strong>
+                <strong id="proof-availability" data-receipt="availability"
+                  >Page totals, empty results and outages</strong
+                >
                 <div>
                   Water · 10 rows on the first page. 17 matching animals. Water with Cat · 0 rows. No animals
                   match the selected filter. Stopped database · 0 rows. Database unavailable. Results could
@@ -1072,7 +1082,7 @@ def load_page(db, rescue_query, filter_query, sort_by, page, page_size):
                 </div>
               </div>
               <div class="evidence-row">
-                <strong data-receipt="callbacks">Recorded Python suite</strong>
+                <strong id="proof-callbacks" data-receipt="callbacks">Recorded Python suite</strong>
                 <div>
                   23 of 23 tests passed
                   <p>Python tests with database stand-ins</p>

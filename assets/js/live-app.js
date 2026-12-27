@@ -127,12 +127,21 @@
 
     function resize() {
       const enabled = host.clientWidth >= minimum;
-      if (!enabled && host.hasAttribute("data-live-enabled")) close();
+      const closing = !enabled && host.hasAttribute("data-live-enabled");
+      const focus = document.activeElement;
+      const restore = closing && host.contains(focus) && !part("rest").contains(focus);
+      if (closing) close();
       host.toggleAttribute("data-live-enabled", enabled);
       part("tools").hidden = !enabled;
+      // A disappearing app control should return to the selected illustration.
+      if (restore) part("rest").querySelector("input:checked")?.focus();
     }
     show("resting");
     resize();
-    new ResizeObserver(resize).observe(host);
+    // A zero-height block follows the available width. Changing controls or
+    // captions can resize the host itself. Deferring to another frame would
+    // let a pending import fail after the panel has already become too narrow.
+    const width = host.appendChild(document.createElement("div"));
+    new ResizeObserver(resize).observe(width);
   });
 })();

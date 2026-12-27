@@ -1,6 +1,45 @@
-// Compact Home example. The shared model owns Contact behavior; this file owns display only.
+// Restore public choices for this visit. The model owns the results.
 (() => {
   "use strict";
+
+  // Skip keeps this visit. A new fragment entry starts without the choices
+  // saved by the tabs and examples. Preserve them without serializing a form.
+  document.querySelector(".skip-link").addEventListener("click", (event) => {
+    const link = event.currentTarget;
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey ||
+      location.hash === link.hash
+    )
+      return;
+    const choices = history.state;
+    event.preventDefault();
+    location.hash = link.hash;
+    history.replaceState(choices, "");
+  });
+
+  // Traversing two entries of this document does not rerun startup.
+  const onVisit = (restore) => {
+    restore();
+    window.addEventListener("popstate", (event) => {
+      if (event.state) restore();
+    });
+  };
+  const choices = document.querySelectorAll(".route-choice input[type=radio]");
+  onVisit(() => {
+    for (const choice of choices) {
+      choice.checked = history.state?.route ? choice.value === history.state.route : choice.defaultChecked;
+    }
+  });
+  for (const choice of choices) {
+    choice.addEventListener("change", () => {
+      history.replaceState({ ...history.state, route: choice.value }, "");
+    });
+  }
 
   const fields = ["firstName", "lastName", "phone", "address"];
   const sameRecord = (left, right) => fields.every((field) => left[field] === right[field]);
@@ -87,11 +126,19 @@
     }
 
     const full = box.querySelector(".mini-footer a");
-    const clear = (message) => {
-      // Only named, public examples travel to the case file.
-      const url = new URL(full.href);
-      const selection =
+    // Store only a preset ID and the decision to run it. Never persist typed text.
+    const remember = (ran) => {
+      const id =
         input.value === initial.firstName ? "earlier" : input.value === preset.firstName ? "reveal" : null;
+      const previous = history.state?.contact;
+      if ((previous?.id || null) !== id || (id && previous?.ran !== ran)) {
+        history.replaceState({ ...history.state, contact: id ? { id, ran } : null }, "");
+      }
+      return id;
+    };
+    const clear = (message) => {
+      const url = new URL(full.href);
+      const selection = remember(false);
       url.searchParams.set("input", selection || "reveal");
       full.href = url.href;
       full.textContent = selection ? "Open full example" : "Open the " + preset.firstName + " example";
@@ -162,12 +209,18 @@
             "” leaves no visible change, so these inputs hide the bug.";
         }
         results.hidden = false;
+        remember(true);
       } catch (error) {
         unavailable();
       }
     });
 
-    clear("Run the comparison to see what each version keeps.");
     fieldset.disabled = false;
+    onVisit(() => {
+      const saved = history.state?.contact;
+      input.value = saved?.id === "earlier" ? initial.firstName : preset.firstName;
+      clear("Run the comparison to see what each version keeps.");
+      if (saved?.ran && ["earlier", "reveal"].includes(saved.id)) form.requestSubmit();
+    });
   });
 })();

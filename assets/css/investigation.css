@@ -78,6 +78,9 @@
 .case-reset:hover {
   background: #19334e;
 }
+.observation-box .section-kicker {
+  margin-bottom: 8px;
+}
 .observation-box article + article {
   margin-top: 32px;
 }
@@ -533,6 +536,14 @@ html:has(.section-nav) {
 }
 .evidence-row.is-selected {
   padding-inline: 16px;
+}
+/* A direct receipt can be distinct from the current experiment. */
+.evidence-row:has(> :target) {
+  outline: 2px solid var(--action-ink);
+  outline-offset: 2px;
+}
+.evidence-row > :target {
+  scroll-margin-top: 24px;
 }
 .graph-node.is-selected rect {
   stroke: #b6e0ff;

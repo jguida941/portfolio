@@ -64,7 +64,6 @@
   margin-top: 28px;
 }
 .homepage .actions a,
-.homepage .assurance-links a,
 .homepage .review-test {
   display: inline-flex;
   align-items: center;
@@ -199,7 +198,6 @@
   font-size: 0.875rem;
 }
 .route-bottom a,
-.homepage .assurance-links a,
 .homepage .review-test,
 .homepage .contact-art a {
   color: #91c6ff;
@@ -211,8 +209,7 @@
   gap: 6px;
   min-height: var(--control);
 }
-.route-bottom a:hover,
-.homepage .assurance-links a:hover,
+.route-bottom a:hover:hover,
 .homepage .review-test:hover,
 .homepage .contact-art a:hover {
   text-decoration: underline;
@@ -476,112 +473,179 @@
   align-items: center;
 }
 
-/* Equal case previews connect each explanation to its existing source of detail. */
-.homepage .case-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-.homepage .case-preview,
-.homepage .case-preview:first-child {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-  border: 0;
-}
-.homepage .case-media {
-  height: 204px;
-  border: 1px solid var(--hairline);
-  border-radius: 10px;
-  overflow: hidden;
-  margin-bottom: 21px;
-  background: var(--surface);
-}
-.homepage a.case-media {
-  display: block;
-  padding: 14px;
-  width: 100%;
-}
-.homepage .home-case-figure {
-  margin: 0 0 21px;
-}
-.homepage .home-case-figure .case-media {
-  margin: 0;
-}
-.homepage .case-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.homepage .case-meta {
-  font-size: 0.875rem;
-  color: var(--ink-dim);
-  margin-bottom: 10px;
-}
-.homepage .case-preview h3 {
-  font-size: 1.4375rem;
-  margin-bottom: 12px;
-}
-.homepage .case-preview > p:not(.case-meta) {
-  font-size: 1rem;
-  line-height: 1.55;
-}
-.homepage .case-links {
-  margin-top: auto;
-  padding-top: 20px;
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.homepage .case-links a {
-  font-size: 0.9375rem;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-}
-.homepage .contact-art {
-  padding: 18px;
+/* One question, a witnessed comparison and two ways into the existing case. */
+.finding {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
-  background: #101114;
-  height: auto;
-  min-height: 204px;
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 30px);
+  border: 1px solid #363d48;
+  border-radius: var(--radius-panel);
+  background: #111318;
 }
-.homepage .contact-art a {
+.finding-heading,
+.homepage .case-links {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.finding-heading {
+  margin-block: -10px 8px;
+}
+.finding-heading a,
+.homepage .case-links a {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: var(--control);
+  color: var(--action-ink);
+  text-decoration: none;
+}
+.finding-heading a {
+  font-size: var(--type-label);
+  font-weight: 550;
+}
+.finding-heading figure a {
+  color: #bdc4d1;
+  font-weight: 400;
+  cursor: zoom-in;
+}
+.finding a:hover,
+.finding a:focus-visible {
+  text-decoration: underline;
+}
+.homepage .finding h2 {
+  font-size: clamp(1.5rem, 2.15vw, 1.88rem);
+  text-wrap: balance;
+}
+.finding-contrast {
+  margin-block: 20px 16px;
+  padding-block: 15px 18px;
+  border-block: 1px solid #363d48;
+}
+.finding-contrast p {
+  color: #e0e4ec;
   font-size: 0.9375rem;
-  gap: 8px;
+  font-weight: 500;
 }
-.homepage .contact-art > p {
-  font-size: 0.875rem;
-}
-.homepage .ownership {
+.finding dl {
+  margin: 12px 0 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
-.homepage .ownership > div {
-  padding: 8px 10px;
-  border: 1px solid var(--hairline);
-  border-radius: 6px;
-  font-size: 0.875rem;
+.finding[data-finding="schedule"] dl {
+  grid-template-columns: auto 1fr;
+  column-gap: 22px;
 }
-.homepage .ownership span {
-  display: block;
-  color: var(--ink-dim);
-  margin-top: 6px;
+.finding dl div + div {
+  border-left: 1px solid #363d48;
+  padding-left: 18px;
 }
-.homepage .scope-line {
-  font-size: 0.875rem;
-  color: var(--ink-dim);
-  margin-top: 18px;
+.finding dt,
+.homepage p.finding-origin {
+  font-size: var(--type-label);
+  color: #acb3c0;
+}
+.finding dd {
+  margin: 3px 0 0;
+  font-size: clamp(1.125rem, 1.65vw, 1.375rem);
+  line-height: 1.27;
+  letter-spacing: -0.025em;
+  font-weight: 580;
+  color: var(--ink-strong);
+}
+.finding dl div + div dd {
+  color: var(--action-ink);
+}
+.finding[data-finding="transfer"] dd {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.finding-note {
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+.homepage p.finding-origin {
+  margin-top: 10px;
+}
+.homepage .case-links {
+  margin-block: 12px -8px;
+}
+.homepage .case-links a {
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.homepage .case-links a + a {
+  color: #d6dce6;
+  font-weight: 400;
+  text-decoration: underline;
+}
+.homepage .case-links a + a:hover {
+  text-decoration-thickness: 2px;
+}
+/* Stack comparisons sooner when larger type leaves less room for each value. */
+@container (max-width: max(450px, 28rem)) {
+  .finding[data-finding="schedule"] dl,
+  .finding[data-finding="model-parity"] dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .finding:not([data-finding="transfer"]) dl > div {
+    border: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 10px;
+  }
+  .finding:not([data-finding="transfer"]) dd {
+    margin: 0;
+  }
+  .finding-contrast {
+    margin-block: 16px;
+    padding-block: 14px;
+  }
+  .finding-heading > a {
+    flex: 1 1 9rem;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .finding-contrast p,
+  .finding-origin {
+    text-wrap: balance;
+  }
+}
+/* Fit the measured value itself, including when the visitor enlarges text. */
+@container (max-width: 17rem) {
+  .finding[data-finding="transfer"] dl {
+    grid-template-columns: 1fr;
+  }
+  .finding[data-finding="transfer"] dl div + div {
+    border: 0;
+    padding: 0;
+  }
+  .finding-heading > a {
+    flex-basis: 100%;
+  }
+}
+@container (max-width: 320px) {
+  .finding[data-finding="schedule"] dl > div {
+    display: grid;
+  }
+  .homepage .case-links {
+    justify-content: start;
+  }
+  .homepage .case-links a {
+    font-size: var(--type-label);
+  }
+  .finding-heading figure a {
+    gap: 2px;
+  }
 }
 .homepage .more-work {
   display: grid;
@@ -638,31 +702,7 @@
   border: 0;
 }
 
-@supports (grid-template-rows: subgrid) {
-  .homepage .case-preview,
-  .homepage .case-preview:first-child {
-    display: grid;
-    grid-row: span 5;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .homepage .case-media {
-    height: 100%;
-  }
-  .homepage .case-preview > .contact-art {
-    height: auto;
-  }
-  .homepage .home-case-figure {
-    min-height: 204px;
-  }
-  .homepage .home-case-figure img {
-    min-height: 0;
-  }
-}
 @media (max-width: 990px) {
-  .homepage .case-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-  }
   .homepage .actions {
     column-gap: 14px;
   }
@@ -683,7 +723,6 @@
   }
   .homepage .hero,
   .homepage .perspective-panel,
-  .homepage .case-grid,
   .homepage .more-work {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
@@ -728,7 +767,7 @@
   color: #b4b8c4;
   font-weight: 400;
 }
-.homepage .featured-trace h2 {
+.homepage .featured-trace h3 {
   margin: 20px 0;
   font-size: clamp(1.5rem, 2.15vw, 1.88rem);
   max-width: 24ch;
@@ -807,30 +846,26 @@
 .feature-output p {
   font-size: 1rem;
 }
-.feature-output a {
-  width: fit-content;
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 8px;
-  color: #99caff;
-  text-decoration: none;
-  font-size: 1rem;
-}
-.feature-output a:hover {
+.feature-output .case-links a:hover {
   text-decoration: underline;
 }
-/* Both introductory examples stay in the document. The Qt surface keeps
+/* The examples stay in the document. The Qt surface keeps
    its dimensions while the selected panel controls input and visibility. */
 .showcase {
+  min-width: 0;
+  container-type: inline-size;
+}
+#voice {
   min-width: 0;
 }
 .showcase-tabs {
   display: flex;
-  gap: clamp(18px, 2vw, 32px);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
 }
 .showcase-tabs button {
   position: relative;
@@ -849,10 +884,7 @@
 .showcase-tabs svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.6;
+  flex: none;
 }
 .showcase-tabs button:hover,
 .showcase-tabs [aria-selected="true"] {
@@ -877,6 +909,7 @@
 .showcase-examples > [role="tabpanel"] {
   min-width: 0;
   grid-area: 1/1;
+  scroll-margin-top: 48px;
   border-radius: var(--radius-panel);
 }
 .showcase-examples > [role="tabpanel"]:focus-visible {
@@ -902,12 +935,16 @@
 .homepage .introduction .actions {
   align-items: center;
 }
-@media (min-width: 991px) {
-  .showcase-examples .featured-trace {
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+@media (max-width: 600px) {
+  .homepage .perspective-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    margin-bottom: 20px;
+  }
+  .homepage .perspective-tabs button {
+    font-size: 0.9375rem;
+    padding-block: 8px;
   }
 }
 @media (max-width: 800px) {
@@ -920,14 +957,9 @@
     gap: 4px;
   }
   .showcase-tabs button {
-    flex: 1;
     gap: 6px;
     font-size: var(--type-label);
     padding: 0;
-  }
-  .showcase-tabs svg {
-    width: 16px;
-    height: 16px;
   }
   .homepage .introduction .actions {
     margin-top: 16px;
@@ -940,13 +972,13 @@
     position: absolute;
     inset: 0 0 auto;
   }
-  .homepage .hero-copy [data-caption] {
-    display: none;
-  }
 }
-@media (max-width: 355px) {
-  .showcase-tabs svg {
-    display: none;
+@container (max-width:27rem) {
+  .showcase-tabs button {
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 6px 9px;
+    min-width: var(--control);
   }
 }
 @media (max-width: 440px) {
@@ -963,7 +995,7 @@
   .homepage .actions {
     margin-top: 16px;
   }
-  .homepage .featured-trace h2 {
+  .homepage .featured-trace h3 {
     margin: 14px 0;
   }
 }
