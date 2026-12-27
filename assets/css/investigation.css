@@ -658,18 +658,6 @@ html:has(.section-nav) {
     padding: 6px;
     white-space: nowrap;
   }
-  /* Budget for the section nav and two rows of controls. The heading,
-     explanation and optional link size themselves above the scrollable code. */
-  .reader-controls:has([data-read="test"][aria-pressed="true"]) + .reader-body .source-focus {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(min(12rem, 47vh), 1fr);
-    min-height: min-content;
-    max-height: calc(100vh - 10.5rem);
-  }
-  .source-focus pre {
-    grid-row: 4;
-  }
   .file-choice {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);

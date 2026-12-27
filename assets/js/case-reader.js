@@ -262,7 +262,10 @@
     event.preventDefault();
     const link = event.currentTarget;
     const run = new URL(link.href).searchParams.get("run") === "1";
-    commit({ input: inputOf(link), view: "code", run }, { activate: true, hash: start });
+    const input = inputOf(link);
+    // Starting the same question is different from visiting a section of it.
+    if (input === current.input) demonstration.restart?.();
+    commit({ input, view: "code", run }, { activate: true, hash: start });
     const heading = example.querySelector("h2");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -300,7 +303,8 @@
     if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
   }
 
-  demonstration.bind(choose, reset);
+  // A preview follows the current reading context without writing browser history.
+  demonstration.bind(choose, reset, (input) => render({ ...current, input }, true));
   for (const button of buttons) {
     button.onclick = () => {
       commit({ ...current, view: button.dataset.read, file: null, line: null }, { hash: "source" });

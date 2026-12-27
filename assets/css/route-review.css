@@ -1,0 +1,572 @@
+/* Recorded two-route exercise. Figures and results remain paired without scripts. */
+.route-lab,
+.route-checks {
+  margin: 24px 0 12px;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+  background: #101214;
+  font-variant-numeric: tabular-nums;
+}
+.case-hero {
+  padding: 12px 0 24px;
+}
+.case-hero h1 {
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+}
+.case-hero .lede {
+  margin-top: 12px;
+  max-width: 46em;
+}
+.case-hero .actions {
+  margin-top: 16px;
+}
+.case-hero .meta-line {
+  display: none;
+}
+.investigation #example {
+  padding-top: 16px;
+}
+#example > h2 {
+  margin-bottom: 10px;
+}
+.route-lab {
+  margin-top: 0;
+  padding: 20px 24px 8px;
+}
+.route-lab .observation-actions {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.route-lab #move-instruction {
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.route-score {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 20px 0 16px;
+  font-size: 1rem;
+}
+.route-score caption {
+  color: var(--ink-strong);
+  font-weight: 600;
+  text-align: left;
+  margin-bottom: 12px;
+}
+.route-score td,
+.route-score th {
+  border-bottom: 1px solid var(--hairline);
+  padding: 4px 8px;
+  text-align: center;
+}
+.route-score th {
+  color: var(--ink);
+  font-weight: 500;
+}
+.route-score th:first-child {
+  text-align: left;
+  padding-left: 0;
+  width: 34%;
+}
+.route-score th:last-child {
+  color: var(--ink-strong);
+}
+.route-score button {
+  display: block;
+  width: 100%;
+  scroll-margin-block: 8px;
+  min-height: var(--control);
+  padding: 4px 8px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: #a0ceff;
+  font-size: inherit;
+}
+.route-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 0.9375rem;
+  grid-area: 1 / 2;
+  align-self: end;
+  z-index: 1;
+}
+.route-steps div {
+  display: flex;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+.route-steps button {
+  background: none;
+  min-height: var(--control);
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  color: #a0ceff;
+  font: inherit;
+}
+.route-steps p {
+  margin: 0;
+  font-size: inherit;
+  flex-basis: 100%;
+}
+.route-steps button:hover,
+.route-steps [aria-pressed="true"],
+.route-score button:hover,
+.route-score [aria-pressed="true"] {
+  background: #19334e;
+  color: #f5f5f7;
+}
+.route-score [aria-pressed="true"] {
+  box-shadow: inset 3px 0 #69b4ff;
+}
+/* Follow the visible native comparison. Static readers get the full account. */
+.interactive:not(:has(.route-case:not([hidden]) > .route-result[open])) .route-lessons {
+  display: none;
+}
+.route-lessons {
+  padding-top: 22px;
+  border-top: 1px solid var(--hairline);
+}
+#example .route-lessons h3 {
+  margin: 0 0 10px;
+}
+#example .route-instructions {
+  max-width: var(--measure);
+  margin-bottom: 0;
+}
+.route-case,
+.interactive .route-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px clamp(24px, 4vw, 56px);
+}
+.route-case + .route-case {
+  padding-top: 32px;
+  margin-top: 32px;
+  border-top: 1px solid var(--hairline);
+}
+.interactive .route-case {
+  grid-area: 1 / 1 / 2 / -1;
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+/* One set of T controls keeps keyboard focus as the measured graph changes. */
+.route-steps:not([hidden]) ~ .route-case {
+  grid-row: 1 / 4;
+  grid-template-rows: subgrid;
+}
+.route-steps:not([hidden]) ~ .route-case .route-graph {
+  grid-row: 1 / 3;
+}
+.route-steps:not([hidden]) ~ .route-case .route-puzzle {
+  grid-area: 2 / 2;
+  align-self: start;
+}
+.route-steps:not([hidden]) ~ .route-case .route-result {
+  grid-row: 3;
+}
+.route-graph,
+.route-axis {
+  margin: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.route-graph {
+  border-radius: var(--radius-tile);
+  background:
+    radial-gradient(circle at center, #293744 1px, transparent 1px) 0 0/20px 20px,
+    #0c1118;
+  align-self: start;
+}
+.route-graph svg {
+  display: block;
+  width: 100%;
+  font: 600 21px var(--font-sans);
+  fill: #a0ceff;
+  text-anchor: middle;
+}
+.route-graph circle {
+  fill: #213445;
+  stroke: #80bdff;
+  stroke-width: 2.5;
+}
+.route-graph g text {
+  fill: var(--ink-strong);
+}
+.route-via,
+.route-direct {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route-via {
+  stroke: #69b4ff;
+}
+.route-direct {
+  stroke: #ffb566;
+  stroke-dasharray: 10 9;
+}
+.route-lab .direct-price {
+  color: #ffc680;
+  fill: #ffc680;
+}
+.route-lab .via-price {
+  color: #a0ceff;
+}
+.route-graph figcaption {
+  padding: 8px 12px;
+  font-size: var(--type-label);
+  background: #171d24;
+  border-radius: 0 0 var(--radius-tile) var(--radius-tile);
+  text-align: center;
+}
+.route-graph figcaption span {
+  display: block;
+}
+.route-graph figcaption b {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.route-graph .route-stop {
+  stroke: none;
+  fill: #669dcc;
+}
+.route-axis {
+  align-self: start;
+  position: relative;
+  aspect-ratio: 440/204;
+  pointer-events: none;
+  z-index: 1;
+}
+/* In the 440 × 204 drawing A spans 45 units including its stroke.
+   Extend the range by half a grip at each end so its centers stay on the stops. */
+.route-axis input {
+  --grip: 48;
+  --track: calc(222 + var(--grip));
+  --thumb: calc(100% * var(--grip) / var(--track));
+  appearance: none;
+  pointer-events: auto;
+  position: absolute;
+  cursor: ew-resize;
+  margin: 0;
+  left: calc(100% * (146 - var(--grip) / 2) / 440);
+  width: calc(100% * var(--track) / 440);
+  height: max(var(--control), 25%);
+  top: calc(100% * 40 / 204);
+  transform: translateY(-50%);
+  background: transparent;
+}
+.route-axis input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: 100%;
+  background: transparent;
+}
+.route-axis input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 100%;
+  background: transparent;
+  border: 0;
+}
+.route-axis input::-moz-range-track {
+  background: transparent;
+}
+.route-graph .route-handle circle {
+  fill: #125399;
+  stroke: #ade0ff;
+  stroke-width: 3;
+}
+.route-puzzle {
+  align-self: center;
+  min-width: 0;
+}
+.route-lab .route-puzzle h3 {
+  margin: 0 0 8px;
+}
+.interactive .route-puzzle h3 {
+  display: none;
+}
+.route-puzzle p {
+  margin: 0;
+}
+.route-puzzle > p {
+  display: flex;
+  gap: 0 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 1rem;
+}
+.route-puzzle > p span {
+  color: var(--ink-strong);
+  overflow-wrap: anywhere;
+}
+.route-guess {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.route-guess p {
+  flex-basis: 100%;
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+.route-guess p span {
+  color: var(--ink);
+  font-size: var(--type-label);
+  font-weight: 400;
+  margin-left: 6px;
+}
+.route-guess .button {
+  flex: 1;
+  padding-inline: 10px;
+  border-radius: 10px;
+  background: var(--choice-selected);
+  border-color: var(--choice-edge);
+  color: var(--choice-ink);
+}
+.route-guess .button:hover {
+  background: #274c72;
+}
+.route-guess .button[aria-pressed="true"] {
+  background: #a0ceff;
+  color: black;
+}
+.route-result {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--hairline);
+}
+.route-result summary,
+.route-license summary {
+  padding: 10px 0;
+  min-height: var(--control);
+  color: #a0ceff;
+  cursor: pointer;
+}
+.route-result > summary {
+  font-weight: 600;
+  margin-top: 6px;
+}
+.route-result p {
+  margin: 10px 0;
+  max-width: var(--measure);
+  overflow-wrap: anywhere;
+}
+.route-result .route-answer {
+  color: var(--ink-strong);
+}
+.route-result dl,
+.route-checks output {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0;
+  gap: 12px;
+}
+.route-result dl > div,
+.route-checks output > span {
+  background: #1c2026;
+  border-radius: var(--radius-tile);
+  padding: clamp(12px, 1.4vw, 20px);
+}
+.route-result dt,
+.route-checks b {
+  display: block;
+  color: var(--ink-strong);
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.route-result dd {
+  margin: 4px 0 0;
+}
+.route-result dd > * {
+  display: block;
+}
+.route-result dd b {
+  color: #a0ceff;
+  font-weight: 500;
+  margin: 0 0 10px;
+}
+.route-result dd span,
+.route-result dd em,
+.route-checks output {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.route-result dd strong {
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.route-result em {
+  margin-top: 10px;
+  font-weight: 600;
+  font-style: normal;
+}
+.route-lab .pass,
+.route-checks .pass {
+  color: #78e598;
+}
+.route-lab .miss,
+.route-checks .miss {
+  color: #ffc680;
+}
+.route-sums,
+.route-license pre {
+  font-size: 0.9375rem;
+}
+.route-checks fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.route-checks legend {
+  padding: 0;
+  font-weight: 600;
+  color: var(--ink-strong);
+  font-size: 1.25rem;
+}
+.route-checks fieldset p {
+  margin: 8px 0 16px;
+  max-width: var(--measure);
+}
+.route-checks fieldset div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.route-checks label {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.route-checks input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.route-checks output {
+  margin-bottom: 0;
+}
+.route-checks output:not(:has(span)) {
+  display: block;
+}
+.route-license pre {
+  max-height: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .route-case,
+  .interactive .route-desk,
+  .route-result dl,
+  .route-checks output {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .route-graph,
+  .route-axis {
+    width: min(100%, 460px);
+    justify-self: center;
+  }
+  .breadcrumb {
+    padding-top: 0;
+  }
+  .case-hero {
+    padding: 6px 0 14px;
+  }
+  .case-hero .lede {
+    font-size: 1.01rem;
+  }
+  .case-hero .actions {
+    margin-top: 12px;
+  }
+  .route-lab {
+    padding: 12px 13px 8px;
+  }
+  .route-steps {
+    grid-area: 2 / 1;
+  }
+  .route-steps:not([hidden]) ~ .route-case {
+    grid-row: 1 / 5;
+  }
+  .route-steps:not([hidden]) ~ .route-case .route-graph {
+    grid-row: 1;
+  }
+  .route-steps:not([hidden]) ~ .route-case .route-puzzle {
+    grid-area: 3 / 1;
+  }
+  .route-steps:not([hidden]) ~ .route-case .route-result {
+    grid-row: 4;
+  }
+  .route-score {
+    font-size: var(--type-label);
+    line-height: 1.3;
+  }
+  .route-score th,
+  .route-score td {
+    overflow-wrap: anywhere;
+    padding: 2px 1px;
+  }
+  .route-steps {
+    font-size: var(--type-label);
+    gap: 6px 10px;
+  }
+  .route-steps button {
+    padding-inline: 10px;
+  }
+  .route-score th:first-child {
+    width: 30%;
+  }
+  .route-score button {
+    padding-inline: 8px 3px;
+  }
+  .route-lab #move-instruction {
+    width: 100%;
+    font-size: var(--type-label);
+  }
+  .route-lab .observation-actions {
+    margin-bottom: 12px;
+    display: flex;
+    gap: 8px;
+  }
+  .route-lab .observation-actions label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .route-lab .observation-actions select {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+    padding-inline: 8px;
+  }
+  .route-lab .case-reset {
+    padding-inline: 10px;
+  }
+  .route-guess {
+    margin-top: 10px;
+  }
+  .route-result dl > div {
+    padding: 14px;
+  }
+  .route-result dd b {
+    margin-bottom: 5px;
+  }
+  .route-result dd em {
+    margin-top: 4px;
+  }
+}

@@ -1,0 +1,2289 @@
+<!doctype html>
+<html lang="en" data-theme="apple-dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="I found a routing bug by moving one node without changing any prices. Yurii Bakurov proposed a fix. I tested it and built my own."
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Which route should A* take? | Justin Guida</title>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=0bfea0d90825" />
+    <script src="../assets/js/portfolio.js?v=482fcb5c975d" defer></script>
+    <link rel="stylesheet" href="../assets/css/investigation.css?v=2cea448b055e" />
+    <link rel="stylesheet" href="../assets/css/route-review.css?v=190cb300e41c" />
+    <script src="../assets/js/route-review.js?v=a499d15829f8" defer></script>
+    <script src="../assets/js/case-reader.js?v=4bbf14a719e1" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <header class="topbar">
+        <a class="wordmark" href="../index.html">Justin Guida</a>
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a href="../index.html">Home</a>
+          <a href="code-review.html" aria-current="page"
+            ><span><span class="nav-detail">Engineering </span>Workbench</span></a
+          >
+          <a href="projects.html">Projects</a>
+          <a href="aboutme.html">About</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <a class="profile-link" href="https://github.com/jguida941"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+      </header>
+      <main id="main">
+        <div class="breadcrumb">
+          <a href="code-review.html#investigations">Engineering workbench</a> / Dijkstra Path Visualizer
+        </div>
+        <header class="case-hero">
+          <p class="eyebrow">
+            <strong>Dijkstra Path Visualizer</strong> &middot; My fix merged in PR #16 &middot; Recorded
+            Python runs
+          </p>
+          <h1>Which route should A* take?</h1>
+          <p class="lede">
+            I found a routing bug by moving one node without changing any prices. Yurii Bakurov proposed a
+            fix. I tested it and built my own.
+          </p>
+          <p class="meta-line">Python · PyQt6 · Graph algorithms</p>
+          <div class="actions">
+            <a class="button primary" href="astar-ordering.html?input=round#example"
+              >Try the graph
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path
+                  d="M8 2v12m-5-5 5 5 5-5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  fill="none"
+                /></svg></a
+            ><a class="text-link" href="#source"
+              >Inspect source
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M8 2v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none" /></svg
+            ></a>
+          </div>
+        </header>
+        <nav class="section-nav" aria-label="Sections of this investigation">
+          <a href="#example">Example</a><a href="#overview">Problem</a><a href="#source">Source</a
+          ><a href="#changes">Decision</a><a href="#evidence">Evidence</a>
+        </nav>
+        <div class="investigation" data-investigation="astar-ordering">
+          <section class="case-section" id="example">
+            <h2>Predict a route</h2>
+            <div class="route-lab">
+              <div class="observation-actions" hidden>
+                <label for="scenario">Example</label>
+                <select id="scenario">
+                  <option value="short">Short edge</option>
+                  <option value="spread">Spaced control</option>
+                  <option value="left">A near S</option>
+                  <option value="middle">A halfway</option>
+                  <option value="closer">A near T</option>
+                  <option value="round">Two close prices</option>
+                  <option value="step-one">T one step up</option>
+                  <option value="step-two">T two steps up</option>
+                  <option value="near">T at 8e−12</option>
+                  <option value="chain">Big weight first</option>
+                  <option value="last">Big weight last</option>
+                  <option value="cheaper">Higher direct price</option></select
+                ><button type="button" class="case-reset">Reset</button>
+                <span id="move-instruction" hidden>Drag A or use ← →. Prices stay fixed.</span>
+              </div>
+              <div class="route-desk">
+                <div class="route-steps" role="group" aria-label="Move T in floating-point steps" hidden>
+                  <span>Move T</span>
+                  <div>
+                    <button type="button" data-target="round">Start</button
+                    ><button type="button" data-target="step-one">+1 step</button
+                    ><button type="button" data-target="step-two">+2 steps</button>
+                  </div>
+                  <p>Each step moves T to the next number Python can store. Prices stay fixed.</p>
+                </div>
+                <div class="route-axis" hidden>
+                  <input
+                    type="range"
+                    min="0"
+                    max="3"
+                    step="1"
+                    aria-label="Move A"
+                    aria-describedby="move-instruction"
+                  />
+                </div>
+                <article class="route-case" data-observation="round">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 180,40 404,142" class="route-via"></polyline>
+                      <text x="91.8" y="75.2">0.5</text>
+                      <text x="303.6" y="72.5">3</text>
+                      <text x="220" y="181" class="direct-price">3.5000000000000004</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(180 40)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 1e-13</b> · <b>A 0</b> · <b>T 9e-12</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>Two close prices</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>0.5 + 3</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>3.5000000000000004</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 3.5</strong>. The other route costs
+                      3.5000000000000004.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>3.5000000000000004</strong></span>
+                          <span>Recounted <strong>3.5000000000000004</strong></span>
+                          <em class="miss">Costlier</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      The proposed patch estimated 3.0000000000000004 at A. Adding 0.5 tied the direct price,
+                      so T won. I kept the comparison in integer units and recovered the cheaper route through
+                      A. The original happened to skip all distances here.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>
+                        S → A → T · 0.5 + 3 = 7/2<br />S → T · 3.5000000000000004 =
+                        7881299347898369/2251799813685248
+                      </p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="short" data-stop="2">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 294,40 404,142" class="route-via"></polyline>
+                      <circle class="route-stop" cx="146" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="220" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="294" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="368" cy="40" r="4"></circle>
+                      <text x="154.7" y="72.0">1</text>
+                      <text x="368.0" y="77.5">0</text>
+                      <text x="220" y="181" class="direct-price">1.1</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(294 40)" class="route-handle">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 0</b> · <b>A 1.5e-9</b> · <b>T 2e-9</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>Short edge</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>1 + 0</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>1.1</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 1</strong>. The other route costs 1.1.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>1.1</strong></span>
+                          <span>Recounted <strong>1.1</strong></span> <em class="miss">Costlier</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      I traced the 1.1 result to the free edge. The original skipped it and scored A at about
+                      1.275. The proposal fixed this graph. It still lost on the rounded tie and the four
+                      additions.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>S → A → T · 1 + 0 = 1<br />S → T · 1.1 = 2476979795053773/2251799813685248</p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="spread">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 294,40 404,142" class="route-via"></polyline>
+                      <text x="154.7" y="72.0">1</text>
+                      <text x="368.0" y="77.5">0</text>
+                      <text x="220" y="181" class="direct-price">1.1</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(294 40)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 0</b> · <b>A 1.5</b> · <b>T 2</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>Spaced control</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>1 + 0</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>1.1</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 1</strong>. The other route costs 1.1.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      Multiply every x by a billion. The free edge now counts. It forces the estimate down to
+                      zero and all three searches take A.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>S → A → T · 1 + 0 = 1<br />S → T · 1.1 = 2476979795053773/2251799813685248</p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="left" data-stop="0">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 146,40 404,142" class="route-via"></polyline>
+                      <circle class="route-stop" cx="146" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="220" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="294" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="368" cy="40" r="4"></circle>
+                      <text x="72.0" y="77.5">1</text>
+                      <text x="285.3" y="72.0">0</text>
+                      <text x="220" y="181" class="direct-price">1.1</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(146 40)" class="route-handle">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 0</b> · <b>A 5e-10</b> · <b>T 2e-9</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>A near S</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>1 + 0</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>1.1</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 1</strong>. The other route costs 1.1.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      The free edge is now longer than the cutoff. It holds the original estimate at zero, so
+                      A wins.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>S → A → T · 1 + 0 = 1<br />S → T · 1.1 = 2476979795053773/2251799813685248</p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="middle" data-stop="1">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 220,40 404,142" class="route-via"></polyline>
+                      <circle class="route-stop" cx="146" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="220" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="294" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="368" cy="40" r="4"></circle>
+                      <text x="114.4" y="73.5">1</text>
+                      <text x="325.6" y="73.5">0</text>
+                      <text x="220" y="181" class="direct-price">1.1</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(220 40)" class="route-handle">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 0</b> · <b>A 1e-9</b> · <b>T 2e-9</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>A halfway</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>1 + 0</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>1.1</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 1</strong>. The other route costs 1.1.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>1.1</strong></span>
+                          <span>Recounted <strong>1.1</strong></span> <em class="miss">Costlier</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      The free edge is exactly as long as the cutoff. A strict greater-than test skips it. A
+                      scores 1.55 and T wins at 1.1.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>S → A → T · 1 + 0 = 1<br />S → T · 1.1 = 2476979795053773/2251799813685248</p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="closer" data-stop="3">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 368,40 404,142" class="route-via"></polyline>
+                      <circle class="route-stop" cx="146" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="220" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="294" cy="40" r="4"></circle>
+                      <circle class="route-stop" cx="368" cy="40" r="4"></circle>
+                      <text x="193.8" y="71.2">1</text>
+                      <text x="412.4" y="88.7">0</text>
+                      <text x="220" y="181" class="direct-price">1.1</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(368 40)" class="route-handle">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 0</b> · <b>A 1.875e-9</b> · <b>T 2e-9</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>A near T</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>1 + 0</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>1.1</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 1</strong>. The other route costs 1.1.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>1</strong></span>
+                          <span>Recounted <strong>1</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      The original still skips the free edge. A’s score is now about 1.067, low enough to beat
+                      1.1. A correct route can hide a bad estimate.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>S → A → T · 1 + 0 = 1<br />S → T · 1.1 = 2476979795053773/2251799813685248</p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="step-one">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 180,40 404,142" class="route-via"></polyline>
+                      <text x="91.8" y="75.2">0.5</text>
+                      <text x="303.6" y="72.5">3</text>
+                      <text x="220" y="181" class="direct-price">3.5000000000000004</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(180 40)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 1e-13</b> · <b>A 0</b> · <b>T 9.000000000000001e-12</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>T one step up</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>0.5 + 3</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>3.5000000000000004</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 3.5</strong>. The other route costs
+                      3.5000000000000004.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>3.5000000000000004</strong></span>
+                          <span>Recounted <strong>3.5000000000000004</strong></span>
+                          <em class="miss">Costlier</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      The first step still leaves A tied with T in the proposal. The direct route wins that
+                      tie and costs more. My search keeps the two scores apart.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>
+                        S → A → T · 0.5 + 3 = 7/2<br />S → T · 3.5000000000000004 =
+                        7881299347898369/2251799813685248
+                      </p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="step-two">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 180,40 404,142" class="route-via"></polyline>
+                      <text x="91.8" y="75.2">0.5</text>
+                      <text x="303.6" y="72.5">3</text>
+                      <text x="220" y="181" class="direct-price">3.5000000000000004</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(180 40)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 1e-13</b> · <b>A 0</b> · <b>T 9.000000000000003e-12</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>T two steps up</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>0.5 + 3</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>3.5000000000000004</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 3.5</strong>. The other route costs
+                      3.5000000000000004.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      One more step changes the proposed estimate at A to exactly 3. The proposal now chooses
+                      A. Every edge still has the same price. My search chose A at both positions.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>
+                        S → A → T · 0.5 + 3 = 7/2<br />S → T · 3.5000000000000004 =
+                        7881299347898369/2251799813685248
+                      </p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="near">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline points="36,142 180,40 404,142" class="route-via"></polyline>
+                      <text x="91.8" y="75.2">0.5</text>
+                      <text x="303.6" y="72.5">3</text>
+                      <text x="220" y="181" class="direct-price">3.5000000000000004</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(180 40)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span
+                        ><b>S 1e-13</b> · <b>A 0</b> · <b>T 8e-12</b> · y = 0</span
+                      >
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>T at 8e−12</h3>
+                    <p class="via-price"><b>S → A → T</b> <span>0.5 + 3</span></p>
+                    <p class="direct-price"><b>S → T</b> <span>3.5000000000000004</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SAT">Via A</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SAT">
+                      <span></span><strong>S → A → T costs 3.5</strong>. The other route costs
+                      3.5000000000000004.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → T</b> <span>Reported <strong>3.5</strong></span>
+                          <span>Recounted <strong>3.5</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      Move only T from 9e−12 to 8e−12. The proposal scores A at 3.5 again, just below the
+                      direct edge. All three take A.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>
+                        S → A → T · 0.5 + 3 = 7/2<br />S → T · 3.5000000000000004 =
+                        7881299347898369/2251799813685248
+                      </p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="chain">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline
+                        points="36,142 97,58 180,58 260,58 343,58 404,142"
+                        class="route-via"
+                      ></polyline>
+                      <text x="43.8" y="90.5">N</text>
+                      <text x="138.5" y="37.0">1</text>
+                      <text x="220.0" y="37.0">1</text>
+                      <text x="301.5" y="37.0">1</text>
+                      <text x="396.2" y="90.5">1</text>
+                      <text x="220" y="181" class="direct-price">9007199254740994</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(97 58)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(180 58)">
+                        <circle r="21"></circle>
+                        <text y="7">B</text>
+                      </g>
+                      <g transform="translate(260 58)">
+                        <circle r="21"></circle>
+                        <text y="7">C</text>
+                      </g>
+                      <g transform="translate(343 58)">
+                        <circle r="21"></circle>
+                        <text y="7">D</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span>All nodes at 0 · N = 2⁵³ · y = 0</span>
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>Big weight first</h3>
+                    <p class="via-price">
+                      <b>S → A → B → C → D → T</b> <span>9007199254740992 + 1 + 1 + 1 + 1</span>
+                    </p>
+                    <p class="direct-price"><b>S → T</b> <span>9007199254740994</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SABCDT">Chain</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="ST">
+                      <span></span><strong>S → T costs 9007199254740994</strong>. The other route costs
+                      9007199254740996.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → B → C → D → T</b>
+                          <span>Reported <strong>9007199254740992</strong></span>
+                          <span>Recounted <strong>9007199254740996</strong></span>
+                          <em class="miss">Costlier</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → B → C → D → T</b>
+                          <span>Reported <strong>9007199254740992</strong></span>
+                          <span>Recounted <strong>9007199254740996</strong></span>
+                          <em class="miss">Costlier</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>9007199254740994</strong></span>
+                          <span>Recounted <strong>9007199254740994</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      Start at N = 2⁵³. Both earlier versions rounded each +1 back to N. My search visited S,
+                      A, B and T. After two additions of 1, C and T tied at N + 2 in the queue. T won the tie,
+                      so the search stopped before expanding C. I got N + 4 by summing the whole chain
+                      separately.
+                    </p>
+                    <p>
+                      Dijkstra also returned S → A → B → C → D → T at 9007199254740992. Two searches can agree
+                      on the same undercount.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>
+                        S → A → B → C → D → T · 9007199254740992 + 1 + 1 + 1 + 1 = 9007199254740996<br />S → T
+                        · 9007199254740994 = 9007199254740994
+                      </p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="last">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline
+                        points="36,142 97,58 180,58 260,58 343,58 404,142"
+                        class="route-via"
+                      ></polyline>
+                      <text x="43.8" y="90.5">1</text>
+                      <text x="138.5" y="37.0">1</text>
+                      <text x="220.0" y="37.0">1</text>
+                      <text x="301.5" y="37.0">1</text>
+                      <text x="396.2" y="90.5">N</text>
+                      <text x="220" y="181" class="direct-price">9007199254740994</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(97 58)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(180 58)">
+                        <circle r="21"></circle>
+                        <text y="7">B</text>
+                      </g>
+                      <g transform="translate(260 58)">
+                        <circle r="21"></circle>
+                        <text y="7">C</text>
+                      </g>
+                      <g transform="translate(343 58)">
+                        <circle r="21"></circle>
+                        <text y="7">D</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span>All nodes at 0 · N = 2⁵³ · y = 0</span>
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>Big weight last</h3>
+                    <p class="via-price">
+                      <b>S → A → B → C → D → T</b> <span>1 + 1 + 1 + 1 + 9007199254740992</span>
+                    </p>
+                    <p class="direct-price"><b>S → T</b> <span>9007199254740994</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SABCDT">Chain</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="ST">
+                      <span></span><strong>S → T costs 9007199254740994</strong>. The other route costs
+                      9007199254740996.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>9007199254740994</strong></span>
+                          <span>Recounted <strong>9007199254740994</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>9007199254740994</strong></span>
+                          <span>Recounted <strong>9007199254740994</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → T</b> <span>Reported <strong>9007199254740994</strong></span>
+                          <span>Recounted <strong>9007199254740994</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      Add the four ones first. All three searches now count them and choose the direct edge.
+                      The chain’s real cost never changed.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>
+                        S → A → B → C → D → T · 1 + 1 + 1 + 1 + 9007199254740992 = 9007199254740996<br />S → T
+                        · 9007199254740994 = 9007199254740994
+                      </p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+                <article class="route-case" data-observation="cheaper">
+                  <figure class="route-graph">
+                    <svg viewBox="0 0 440 204" aria-hidden="true" focusable="false">
+                      <polyline points="36,142 404,142" class="route-direct"></polyline>
+                      <polyline
+                        points="36,142 97,58 180,58 260,58 343,58 404,142"
+                        class="route-via"
+                      ></polyline>
+                      <text x="43.8" y="90.5">N</text>
+                      <text x="138.5" y="37.0">1</text>
+                      <text x="220.0" y="37.0">1</text>
+                      <text x="301.5" y="37.0">1</text>
+                      <text x="396.2" y="90.5">1</text>
+                      <text x="220" y="181" class="direct-price">9007199254740998</text>
+                      <g transform="translate(36 142)">
+                        <circle r="21"></circle>
+                        <text y="7">S</text>
+                      </g>
+                      <g transform="translate(97 58)">
+                        <circle r="21"></circle>
+                        <text y="7">A</text>
+                      </g>
+                      <g transform="translate(180 58)">
+                        <circle r="21"></circle>
+                        <text y="7">B</text>
+                      </g>
+                      <g transform="translate(260 58)">
+                        <circle r="21"></circle>
+                        <text y="7">C</text>
+                      </g>
+                      <g transform="translate(343 58)">
+                        <circle r="21"></circle>
+                        <text y="7">D</text>
+                      </g>
+                      <g transform="translate(404 142)">
+                        <circle r="21"></circle>
+                        <text y="7">T</text>
+                      </g>
+                    </svg>
+                    <figcaption>
+                      Recorded Python · Diagram not to scale<span>All nodes at 0 · N = 2⁵³ · y = 0</span>
+                    </figcaption>
+                  </figure>
+                  <div class="route-puzzle">
+                    <h3>Higher direct price</h3>
+                    <p class="via-price">
+                      <b>S → A → B → C → D → T</b> <span>9007199254740992 + 1 + 1 + 1 + 1</span>
+                    </p>
+                    <p class="direct-price"><b>S → T</b> <span>9007199254740998</span></p>
+                    <div class="route-guess" hidden>
+                      <p>Which route costs less? <span>Optional</span></p>
+                      <button type="button" class="button" data-pick="SABCDT">Chain</button>
+                      <button type="button" class="button" data-pick="ST">Direct</button>
+                    </div>
+                  </div>
+                  <details class="route-result">
+                    <summary>Compare all three runs</summary>
+                    <p class="route-answer" data-best="SABCDT">
+                      <span></span><strong>S → A → B → C → D → T costs 9007199254740996</strong>. The other
+                      route costs 9007199254740998.
+                    </p>
+                    <dl data-reader-result>
+                      <div data-edition="original">
+                        <dt>Original</dt>
+                        <dd>
+                          <b>S → A → B → C → D → T</b>
+                          <span>Reported <strong>9007199254740992</strong></span>
+                          <span>Recounted <strong>9007199254740996</strong></span>
+                          <em class="miss">Wrong cost</em>
+                        </dd>
+                      </div>
+                      <div data-edition="cutoff">
+                        <dt>Proposed patch</dt>
+                        <dd>
+                          <b>S → A → B → C → D → T</b>
+                          <span>Reported <strong>9007199254740992</strong></span>
+                          <span>Recounted <strong>9007199254740996</strong></span>
+                          <em class="miss">Wrong cost</em>
+                        </dd>
+                      </div>
+                      <div data-edition="merged">
+                        <dt>My fix · PR #16</dt>
+                        <dd>
+                          <b>S → A → B → C → D → T</b>
+                          <span>Reported <strong>9007199254740996</strong></span>
+                          <span>Recounted <strong>9007199254740996</strong></span> <em class="pass">Pass</em>
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      Raise the direct price to N + 6. Now my search reaches D and adds the fourth 1 to get N
+                      + 4. All three versions take the chain. The first two still report N.
+                    </p>
+                    <details class="route-sums">
+                      <summary>Check the stored weights</summary>
+                      <p>
+                        S → A → B → C → D → T · 9007199254740992 + 1 + 1 + 1 + 1 = 9007199254740996<br />S → T
+                        · 9007199254740998 = 9007199254740998
+                      </p>
+                      <p>
+                        Each sum uses exact fractions of the stored binary numbers. Short decimal labels round
+                        back to those numbers. “Reported” is the search’s own distance. “Recounted” is the sum
+                        for its chosen path.
+                      </p>
+                    </details>
+                  </details>
+                </article>
+              </div>
+              <div class="route-lessons">
+                <h3>Why I went beyond the patch</h3>
+                <p class="route-instructions">
+                  Yurii Bakurov’s proposal fixed the short edge. It still rounded away a price difference and
+                  lost four additions.
+                  <a href="https://github.com/jguida941/dijkstra-dashboard/pull/16">My fix in PR #16</a> found
+                  the cheaper route on all three graphs.
+                </p>
+                <table class="route-score">
+                  <caption>
+                    Three graphs that shaped my fix
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Graph</th>
+                      <th scope="col">Original</th>
+                      <th scope="col">Patch</th>
+                      <th scope="col">My fix</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-graph="short">
+                      <th scope="row">Short edge</th>
+                      <td class="miss">Costlier</td>
+                      <td class="pass">Pass</td>
+                      <td class="pass">Pass</td>
+                    </tr>
+                    <tr data-graph="round">
+                      <th scope="row">Two close prices</th>
+                      <td class="pass">Pass</td>
+                      <td class="miss">Costlier</td>
+                      <td class="pass">Pass</td>
+                    </tr>
+                    <tr data-graph="chain">
+                      <th scope="row">Big weight first</th>
+                      <td class="miss">Lost 4</td>
+                      <td class="miss">Lost 4</td>
+                      <td class="pass">Pass</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="review-trail">
+              <a class="button" href="#source" data-follow>Review code<span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#evidence">Evidence and limits</a
+              ><span class="selected-name" data-selected hidden></span>
+            </div>
+          </section>
+          <section class="case-section" id="overview">
+            <div class="problem">
+              <div>
+                <h2>Can moving a node change the price?</h2>
+                <p>
+                  A* ranks each stop by the price paid so far plus an estimate of what’s left. When it picks
+                  T, the search ends. But a long edge can be free. How much can the search trust distances on
+                  the map?
+                </p>
+              </div>
+              <div class="guarantee">
+                <p class="section-kicker">The intended guarantee</p>
+                <p>
+                  Moving nodes can change which stops A* visits. With the same nonnegative edge weights, the
+                  route it returns must still have the lowest total cost.
+                </p>
+              </div>
+            </div>
+            <details class="disclosure">
+              <summary>Read my diagnosis and the two counterexamples</summary>
+              <h3>How a free hop got a price</h3>
+              <p>
+                I
+                <a href="https://github.com/jguida941/dijkstra-dashboard/issues/6">reported the failure</a>
+                after the original search paid 1.1 to go straight to T. The trip through A costs 1. The tiny
+                free edge was left out of the calculation that keeps estimates in bounds.
+              </p>
+              <h3>What the proposed fix missed</h3>
+              <p>
+                After my report,
+                <a
+                  href="https://github.com/Yurii201811/dijkstra-dashboard/commit/0876993453be77653ac8e94e54a6f43bb599f374"
+                  >Yurii Bakurov’s proposal</a
+                >
+                removed the cutoff and handled overflowing ratios. It passed the first example. I wanted to
+                know whether the search could still put two routes in the wrong order.
+              </p>
+              <p>
+                I tried prices just one floating-point step apart. The patch rounded the cheaper route’s score
+                up to the direct price. A* broke the tie in favor of T and stopped too early.
+              </p>
+              <p>
+                Then I put every node in the same place. The estimate was zero, yet the search still chose the
+                costlier path. Four additions of 1 had vanished. That ruled out a fix limited to geometry or
+                tie breaking.
+              </p>
+              <p>
+                <a
+                  href="https://github.com/jguida941/dijkstra-dashboard/commit/6a87ddd68cfc28376979d179b3783fcc5fd47122"
+                  >I changed both calculations</a
+                >. I bounded the estimate by progress toward T and put costs and estimates in the same integer
+                units. That’s the implementation I merged in PR #16.
+              </p>
+            </details>
+          </section>
+          <section class="case-section" id="source">
+            <div class="case-reader" data-initial="round" data-start="example">
+              <div class="reader-head">
+                <h2>Review the code and tests</h2>
+                <a class="text-link" href="#example">Back to example ↑</a>
+              </div>
+              <p class="reading-context" data-context aria-live="polite" aria-atomic="true" hidden></p>
+              <div class="reader-controls" hidden>
+                <div class="reader-switch" role="group" aria-label="Inspect the selected example">
+                  <button type="button" data-read="code">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="m6 5-5 5 5 5m8-10 5 5-5 5M12 2 8 18" /></svg
+                    >Code
+                  </button>
+                  <button type="button" data-read="compare">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <rect x="2" y="3" width="16" height="14" rx="2" />
+                      <path d="M10 3v14" /></svg
+                    >Compare
+                  </button>
+                  <button type="button" data-read="test">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <circle cx="10" cy="10" r="8" />
+                      <path d="m6 10 3 3 5-6" /></svg
+                    >Test
+                  </button>
+                </div>
+                <label class="file-choice"
+                  >Excerpt<select data-file>
+                    <option value="length-cutoff">Length cutoff · 61–73</option>
+                    <option value="positive-lengths">Positive lengths · 61–74</option>
+                    <option value="patch-estimate">Patch estimate · 108–116</option>
+                    <option value="rounded-priority">Rounded priority · 190–210</option>
+                    <option value="float-addition">Float addition · 138–156</option>
+                    <option value="target-bound">Target bound · 68–80</option>
+                    <option value="integer-scale">Integer scale · 82–89</option>
+                    <option value="integer-priority">Integer priority · 146–160</option>
+                    <option value="range-check">Range check · 120–132</option>
+                    <option value="rescaling-test">Rescaling test · 54–70</option>
+                    <option value="cost-order-test">Cost order test · 27–44</option>
+                    <option value="addition-control">Addition control · 47–52</option>
+                    <option value="sum-the-edges">Sum the edges · 11–24</option>
+                  </select></label
+                >
+              </div>
+              <div class="reader-body">
+                <div class="source-focus-list">
+                  <article
+                    class="source-focus"
+                    id="read-length-cutoff"
+                    data-code="length-cutoff"
+                    data-first="61"
+                    data-marks="66 67 70"
+                  >
+                    <h3>astar.py · Original 0fa994d · 61–73</h3>
+                    <p>
+                      Only edges longer than 1e−9 limit this estimate. A shorter edge can still cover real
+                      distance for free.
+                    </p>
+                    <a href="#read-positive-lengths" data-more="positive-lengths"
+                      >See Positive lengths · 61–74 →</a
+                    >
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · Original 0fa994d · 61–73"
+                    ><code>def _heuristic_scale(self, graph: Graph) -&gt; float:
+    &quot;&quot;&quot;Largest c keeping h admissible+consistent: min weight/euclidean over edges.&quot;&quot;&quot;
+    ratios: list[float] = []
+    for start, end, weight in graph.get_edges():
+        length = self._euclid(graph, start, end)
+        if length &gt; 1e-9:
+            ratios.append(weight / length)
+    if not ratios:
+        return 0.0
+    scale = min(ratios)
+    if scale &lt; 0:
+        return 0.0
+    return scale</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-positive-lengths"
+                    data-code="positive-lengths"
+                    data-first="61"
+                    data-marks="66 67 72"
+                  >
+                    <h3>astar.py · Proposed patch 0876993 · 61–74</h3>
+                    <p>
+                      The proposed patch includes every positive length. It solves the first graph. The scale
+                      and the next multiplication can still round.
+                    </p>
+                    <a href="#read-target-bound" data-more="target-bound">See Target bound · 68–80 →</a>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · Proposed patch 0876993 · 61–74"
+                    ><code>def _heuristic_scale(self, graph: Graph) -&gt; float:
+    &quot;&quot;&quot;Largest c keeping h admissible+consistent: min weight/euclidean over edges.&quot;&quot;&quot;
+    ratios: list[float] = []
+    for start, end, weight in graph.get_edges():
+        length = self._euclid(graph, start, end)
+        if length &gt; 0:
+            ratios.append(weight / length)
+    if not ratios:
+        return 0.0
+    scale = min(ratios)
+    # Tiny lengths can overflow every ratio. An infinite scale makes h(target) NaN.
+    if scale &lt; 0 or not math.isfinite(scale):
+        return 0.0
+    return scale</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-patch-estimate"
+                    data-code="patch-estimate"
+                    data-first="108"
+                    data-marks="111"
+                  >
+                    <h3>astar.py · Proposed patch 0876993 · 108–116</h3>
+                    <p>
+                      The proposal rounds the scale, then multiplies by distance. On the tie example that
+                      makes a cost of 3 look like 3.0000000000000004.
+                    </p>
+                    <a href="#read-rounded-priority" data-more="rounded-priority"
+                      >See Rounded priority · 190–210 →</a
+                    >
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · Proposed patch 0876993 · 108–116"
+                    ><code>scale = self._heuristic_scale(graph)
+
+def h(node: str) -&gt; float:
+    return scale * self._euclid(graph, node, target)
+
+unvisited = set(adjacency.keys())
+g = {node: float(&quot;inf&quot;) for node in adjacency}
+prev: dict[str, str] = {}
+g[start] = 0.0</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-rounded-priority"
+                    data-code="rounded-priority"
+                    data-first="190"
+                    data-marks="196 205 207 208"
+                  >
+                    <h3>astar.py · Proposed patch 0876993 · 190–210</h3>
+                    <p>
+                      The proposed patch keeps this ranking rule. When the two scores round to the same value,
+                      the lower estimate favors T. The explicit tie rule also prefers T.
+                    </p>
+                    <a href="#read-integer-priority" data-more="integer-priority"
+                      >See Integer priority · 146–160 →</a
+                    >
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · Proposed patch 0876993 · 190–210"
+                    ><code>def _select_current(self, unvisited: set[str], g: dict[str, float],
+                    h, target: str | None) -&gt; tuple[str | None, float]:
+    min_node = None
+    min_key = None  # (f = g + h, h, node_id)
+    for node in unvisited:
+        h_value = h(node)
+        key = (g[node] + h_value, h_value, node)
+        if min_key is None or key &lt; min_key:
+            min_key = key
+            min_node = node
+
+    if min_node is None:
+        return None, float(&quot;inf&quot;)
+
+    # Target-preferred tie-break: prefer the target when its f ties the minimum.
+    if target is not None and target in unvisited:
+        target_f = g[target] + h(target)
+        if target_f == min_key[0]:
+            return target, g[target]
+
+    return min_node, g[min_node]</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-float-addition"
+                    data-code="float-addition"
+                    data-first="138"
+                    data-marks="142 153 155"
+                  >
+                    <h3>astar.py · Original 0fa994d · 138–156</h3>
+                    <p>
+                      The original and proposed searches add each price to an already rounded total. After one
+                      unit disappears, the next edge starts from the wrong cost.
+                    </p>
+                    <a href="#read-integer-priority" data-more="integer-priority"
+                      >See Integer priority · 146–160 →</a
+                    >
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · Original 0fa994d · 138–156"
+                    ><code>if current == target:
+    break
+
+for neighbor, weight in adjacency[current]:
+    new_g = g[current] + weight
+    if neighbor not in unvisited:
+        yield {
+            &quot;kind&quot;: &quot;skip&quot;,
+            &quot;node&quot;: neighbor,
+            &quot;edge&quot;: (current, neighbor),
+            &quot;old_distance&quot;: g[neighbor],
+            &quot;new_distance&quot;: new_g,
+            &quot;payload&quot;: {&quot;reason&quot;: &quot;visited&quot;},
+        }
+        continue
+    if new_g &lt; g[neighbor]:
+        old_g = g[neighbor]
+        g[neighbor] = new_g
+        prev[neighbor] = current</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-target-bound"
+                    data-code="target-bound"
+                    data-first="68"
+                    data-marks="75 79 80"
+                  >
+                    <h3>astar.py · My fix · PR #16 c9d1b4b · 68–80</h3>
+                    <p>
+                      I measure progress toward this target. A free step toward it limits the estimate to
+                      zero, however short the step is.
+                    </p>
+                    <a href="#read-integer-scale" data-more="integer-scale">See Integer scale · 82–89 →</a>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · My fix · PR #16 c9d1b4b · 68–80"
+                    ><code>weights = {e.weight for e in edges}
+unit, ticks = _units(weights | set(radius.values()))
+distance = {node: ticks[r] for node, r in radius.items()}
+numerator, denominator = 0, 0
+for edge in edges:
+    if edge.weight &lt; 0:
+        raise AlgorithmError(&quot;A* does not support negative weights.&quot;)
+    drop = distance[edge.start] - distance[edge.end]
+    if not graph.directed:
+        drop = abs(drop)
+    weight = ticks[edge.weight]
+    if drop &gt; 0 and (not denominator or weight * denominator &lt; numerator * drop):
+        numerator, denominator = weight, drop</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-integer-scale"
+                    data-code="integer-scale"
+                    data-first="82"
+                    data-marks="87 88 89"
+                  >
+                    <h3>astar.py · My fix · PR #16 c9d1b4b · 82–89</h3>
+                    <p>
+                      I keep the scale as an integer ratio. These lines put the price and the estimate in the
+                      same units, so the queue can compare them without rounding.
+                    </p>
+                    <a href="#read-integer-priority" data-more="integer-priority"
+                      >See Integer priority · 146–160 →</a
+                    >
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · My fix · PR #16 c9d1b4b · 82–89"
+                    ><code>scale = _display(numerator, denominator) if denominator else 0.0
+if not scale or not math.isfinite(scale):
+    return unit, ticks, dict.fromkeys(radius, 0), 0.0
+
+# Share the denominator between g and h. No rounded quotient enters the queue.
+cost = {w: ticks[w] * denominator for w in weights}
+h = {node: r * numerator for node, r in distance.items()}
+return unit * denominator, cost, h, scale</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-integer-priority"
+                    data-code="integer-priority"
+                    data-first="146"
+                    data-marks="146 150 155 159 160"
+                  >
+                    <h3>astar.py · My fix · PR #16 c9d1b4b · 146–160</h3>
+                    <p>
+                      I stop when T leaves the queue. Line 150 adds integer costs. On line 160 a lower score
+                      wins first. Only an exact tie gives T priority.
+                    </p>
+                    <a href="#read-range-check" data-more="range-check">See Range check · 120–132 →</a>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · My fix · PR #16 c9d1b4b · 146–160"
+                    ><code>if current == target:
+    break
+
+for neighbor, weight in adjacency[current]:
+    new_g = current_g + cost[weight]
+    old = distance(neighbor)
+    kind = &quot;skip&quot;
+    if neighbor not in unvisited:
+        details = {&quot;reason&quot;: &quot;visited&quot;}
+    elif neighbor in g and new_g &gt;= g[neighbor]:
+        details = {&quot;reason&quot;: &quot;worse&quot;}
+    else:
+        kind = &quot;relax&quot;
+        g[neighbor] = new_g
+        heappush(queue, (new_g + h[neighbor], neighbor != target, h[neighbor], neighbor))</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-range-check"
+                    data-code="range-check"
+                    data-first="120"
+                    data-marks="121 124 129 130"
+                  >
+                    <h3>astar.py · My fix · PR #16 c9d1b4b · 120–132</h3>
+                    <p>
+                      A reachable target can exceed the display range. Report that error only when it is the
+                      settled target.
+                    </p>
+                    <a href="#read-target-bound" data-more="target-bound">See Target bound · 68–80 →</a>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="astar.py · My fix · PR #16 c9d1b4b · 120–132"
+                    ><code>def distance(node: str) -&gt; float:
+    return _display(g[node], unit) if node in g else math.inf
+
+while queue:
+    priority, _, estimate, current = heappop(queue)
+    if current not in unvisited:
+        continue
+    unvisited.remove(current)
+    current_g = g[current]
+    if current == target and not math.isfinite(distance(current)):
+        raise AlgorithmError(&quot;Shortest path cost exceeds the floating-point range.&quot;)
+
+    payload = {&quot;h&quot;: _display(estimate, unit), &quot;f&quot;: _display(priority, unit)}</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-rescaling-test"
+                    data-code="rescaling-test"
+                    data-first="54"
+                    data-marks="54 59 69 70"
+                  >
+                    <h3>test_astar.py · Proposed patch 0876993 · 54–70</h3>
+                    <p>
+                      Yurii Bakurov’s test checks two drawing scales and two final prices. Dijkstra agrees
+                      here. The lost additions example exposes the limit of that comparison.
+                    </p>
+                    <a href="#read-sum-the-edges" data-more="sum-the-edges">See Sum the edges · 11–24 →</a>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="test_astar.py · Proposed patch 0876993 · 54–70"
+                    ><code>@pytest.mark.parametrize(&quot;unit&quot;, [1e-9, 1.0])
+@pytest.mark.parametrize(&quot;last_weight&quot;, [0.0, 0.01])
+def test_astar_optimal_when_coordinates_are_rescaled(unit, last_weight):
+    g = Graph(directed=True)
+    g.add_node(&quot;S&quot;, x=0)
+    g.add_node(&quot;A&quot;, x=1.5 * unit)
+    g.add_node(&quot;T&quot;, x=2 * unit)
+    g.add_edge(&quot;S&quot;, &quot;A&quot;, 1)
+    g.add_edge(&quot;A&quot;, &quot;T&quot;, last_weight)
+    g.add_edge(&quot;S&quot;, &quot;T&quot;, 1.1)
+
+    params = {&quot;start&quot;: &quot;S&quot;, &quot;target&quot;: &quot;T&quot;}
+    astar = AStarAlgorithm().solve(g, params)
+    dij = DijkstraAlgorithm().solve(g, params)
+
+    assert astar.path == dij.path == [&quot;S&quot;, &quot;A&quot;, &quot;T&quot;]
+    assert astar.distance == dij.distance == 1 + last_weight</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-cost-order-test"
+                    data-code="cost-order-test"
+                    data-first="27"
+                    data-marks="30 32 33 42 44"
+                  >
+                    <h3>test_astar_order.py · My fix · PR #16 c9d1b4b · 27–44</h3>
+                    <p>
+                      Line 42 checks the path cost and reported distance. Line 32 tests the center at T =
+                      9e−12. I measured the two neighbors separately. The proposal failed at +1 step and
+                      passed at +2.
+                    </p>
+                    <a href="#read-sum-the-edges" data-more="sum-the-edges">See Sum the edges · 11–24 →</a>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="test_astar_order.py · My fix · PR #16 c9d1b4b · 27–44"
+                    ><code>def test_cost_order():
+    n = 2**53
+    cases = [
+        ([0, 1.5e-9, 2e-9], [1, 0], 1.1),
+        ([0, 1.5e-9, 2e-9], [1, 0.01], 1.1),
+        ([1e-13, 0, 9e-12], [0.5, 3], math.nextafter(3.5, math.inf)),
+        ([0] * 6, [n, 1, 1, 1, 1], n + 2),
+        ([0, 1, 0, -(n + 2)], [3, 1, n + 2], n + 8),
+        ([5, 4, 3, 2, 0], [n + 2, 1, 1, 2], n + 8),
+        ([0, 0, 0, 0, 3, 2, 1, 0], [n, 3, 3, 3, 1, 1, 1], n + 14),
+    ]
+    results = [_two_routes(*case) for case in cases]
+    wrong = [
+        (costs, route, value)
+        for costs, route, value in results
+        if costs.get(route) != min(costs.values()) or value != float(min(costs.values()))
+    ]
+    assert not wrong, wrong</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-addition-control"
+                    data-code="addition-control"
+                    data-first="47"
+                    data-marks="52"
+                  >
+                    <h3>test_astar_order.py · My fix · PR #16 c9d1b4b · 47–52</h3>
+                    <p>The control adds four ones before the large weight. The direct edge must still win.</p>
+                    <a href="#read-sum-the-edges" data-more="sum-the-edges">See Sum the edges · 11–24 →</a>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="test_astar_order.py · My fix · PR #16 c9d1b4b · 47–52"
+                    ><code>def test_direct_indirect_and_tied_routes():
+    for direct in (1, 2, 3):
+        costs, route, value = _two_routes([0, 1, 2], [1, 1], direct)
+        assert costs[route] == value == min(2, direct)
+    n = 2**53
+    assert _two_routes([0] * 6, [1, 1, 1, 1, n], n + 2)[1:] == (&quot;ST&quot;, n + 2)</code></pre>
+                  </article>
+                  <article
+                    class="source-focus"
+                    id="read-sum-the-edges"
+                    data-code="sum-the-edges"
+                    data-first="11"
+                    data-marks="19 20 22 24"
+                  >
+                    <h3>test_astar_order.py · My fix · PR #16 c9d1b4b · 11–24</h3>
+                    <p>
+                      Reload the graph, convert its actual weights to exact fractions, then sum each
+                      alternative independently of the search.
+                    </p>
+                    <a href="#read-cost-order-test" data-more="cost-order-test"
+                      >See Cost order test · 27–44 →</a
+                    >
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="test_astar_order.py · My fix · PR #16 c9d1b4b · 11–24"
+                    ><code>def _two_routes(positions, weights, direct):
+    nodes = &quot;S&quot; + &quot;ABCDEF&quot;[: len(weights) - 1] + &quot;T&quot;
+    graph = Graph(directed=True)
+    for name, x in zip(nodes, positions, strict=True):
+        graph.add_node(name, x=x, y=0)
+    for a, b, weight in zip(nodes[:-1], nodes[1:], weights, strict=True):
+        graph.add_edge(a, b, weight)
+    graph.add_edge(&quot;S&quot;, &quot;T&quot;, direct)
+    graph = Graph.from_dict(json.loads(json.dumps(graph.to_dict())))
+    costs = {(a, b): Fraction(w) for a, b, w in graph.get_edges()}
+    assert len(costs) == len(weights) + 1
+    totals = {nodes: sum(costs[pair] for pair in zip(nodes, nodes[1:])), &quot;ST&quot;: costs[&quot;S&quot;, &quot;T&quot;]}
+    result = AStarAlgorithm().solve(graph, {&quot;start&quot;: &quot;S&quot;, &quot;target&quot;: &quot;T&quot;})
+    return totals, &quot;&quot;.join(result.path), result.distance</code></pre>
+                  </article>
+                </div>
+                <div class="line-controls" hidden>
+                  <button type="button" data-step="-1" aria-label="Previous highlighted line">↑</button>
+                  <output data-position><span data-current-line></span> <span data-step-count></span></output
+                  ><button type="button" data-step="1" aria-label="Next highlighted line">↓</button>
+                  <a
+                    class="text-link"
+                    href="#source"
+                    data-permalink
+                    aria-label="Link to line"
+                    title="Link to line"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"
+                      /></svg
+                    ><span>Link to line</span></a
+                  >
+                </div>
+              </div>
+              <div class="reader-challenge" id="challenge">
+                <div class="reader-head">
+                  <h3>Challenge the decision</h3>
+                  <a class="text-link" href="#evidence">View evidence ↓</a>
+                </div>
+                <div class="challenge-list">
+                  <div
+                    class="review-path"
+                    data-path="short"
+                    data-main="target-bound"
+                    data-compare="length-cutoff"
+                    data-test="cost-order-test"
+                    data-test-line="30"
+                    data-proof="layout"
+                  >
+                    <p class="review-ask">
+                      <strong>Short edge</strong> <span>Would removing the cutoff finish the repair?</span>
+                    </p>
+                    <p class="review-reason">
+                      It fixes this graph. I tested two prices just one floating-point step apart. The
+                      proposed change still chose the costlier one.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=round#example" data-try
+                      >Try Two close prices →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="spread"
+                    data-main="target-bound"
+                    data-compare="length-cutoff"
+                    data-test="rescaling-test"
+                    data-test-line="54"
+                    data-proof="layout"
+                  >
+                    <p class="review-ask">
+                      <strong>Spaced control</strong>
+                      <span>Does one success at a comfortable scale protect every drawing?</span>
+                    </p>
+                    <p class="review-reason">
+                      Both cutoffs include the free edge here. Shrink the drawing and only one still counts
+                      it.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=short#example" data-try
+                      >Try Short edge →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="left"
+                    data-main="target-bound"
+                    data-compare="length-cutoff"
+                    data-test="cost-order-test"
+                    data-test-line="30"
+                    data-proof="layout"
+                  >
+                    <p class="review-ask">
+                      <strong>A near S</strong>
+                      <span>Does skipping the last edge always change the answer?</span>
+                    </p>
+                    <p class="review-reason">
+                      It removes a constraint. Whether it changes the winner depends on which score is lower.
+                      Line 30 is the related short-edge regression at A = 1.5e−9.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=short#example" data-try
+                      >Try Short edge →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="middle"
+                    data-main="target-bound"
+                    data-compare="length-cutoff"
+                    data-test="cost-order-test"
+                    data-test-line="30"
+                    data-proof="layout"
+                  >
+                    <p class="review-ask">
+                      <strong>A halfway</strong>
+                      <span>Does skipping the last edge always change the answer?</span>
+                    </p>
+                    <p class="review-reason">
+                      It removes a constraint. Whether it changes the winner depends on which score is lower.
+                      Line 30 is the related short-edge regression at A = 1.5e−9.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=short#example" data-try
+                      >Try Short edge →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="closer"
+                    data-main="target-bound"
+                    data-compare="length-cutoff"
+                    data-test="cost-order-test"
+                    data-test-line="30"
+                    data-proof="layout"
+                  >
+                    <p class="review-ask">
+                      <strong>A near T</strong>
+                      <span>Does skipping the last edge always change the answer?</span>
+                    </p>
+                    <p class="review-reason">
+                      It removes a constraint. Whether it changes the winner depends on which score is lower.
+                      Line 30 is the related short-edge regression at A = 1.5e−9.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=short#example" data-try
+                      >Try Short edge →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="round"
+                    data-main="integer-scale"
+                    data-compare="patch-estimate"
+                    data-test="cost-order-test"
+                    data-test-line="32"
+                    data-proof="rounding"
+                  >
+                    <p class="review-ask">
+                      <strong>Two close prices</strong> <span>Could I just change the tie rule?</span>
+                    </p>
+                    <p class="review-reason">
+                      That would hide this failure. I found another graph with no useful estimate at all. Four
+                      additions still disappeared, so I changed how the search adds costs too.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=chain#example" data-try
+                      >Try Big weight first →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="step-one"
+                    data-main="integer-scale"
+                    data-compare="patch-estimate"
+                    data-test="cost-order-test"
+                    data-test-line="32"
+                    data-proof="rounding"
+                  >
+                    <p class="review-ask">
+                      <strong>T one step up</strong> <span>Can one step in T change which route wins?</span>
+                    </p>
+                    <p class="review-reason">
+                      It changed the proposal’s answer between the first and second steps. I held the prices
+                      fixed. These are new measurements around the regression at line 32, which tests the
+                      center at 9e−12.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=round#example" data-try
+                      >Try Two close prices →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="step-two"
+                    data-main="integer-scale"
+                    data-compare="patch-estimate"
+                    data-test="cost-order-test"
+                    data-test-line="32"
+                    data-proof="rounding"
+                  >
+                    <p class="review-ask">
+                      <strong>T two steps up</strong> <span>Can one step in T change which route wins?</span>
+                    </p>
+                    <p class="review-reason">
+                      It changed the proposal’s answer between the first and second steps. I held the prices
+                      fixed. These are new measurements around the regression at line 32, which tests the
+                      center at 9e−12.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=round#example" data-try
+                      >Try Two close prices →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="near"
+                    data-main="integer-scale"
+                    data-compare="patch-estimate"
+                    data-test="cost-order-test"
+                    data-test-line="32"
+                    data-proof="rounding"
+                  >
+                    <p class="review-ask">
+                      <strong>T at 8e−12</strong>
+                      <span>Does a nearby success settle the rounding question?</span>
+                    </p>
+                    <p class="review-reason">
+                      The two scores are distinct here. The related test at line 32 moves T to 9e−12, where
+                      the patch makes them equal.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=round#example" data-try
+                      >Try Two close prices →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="chain"
+                    data-main="integer-priority"
+                    data-compare="float-addition"
+                    data-test="cost-order-test"
+                    data-test-line="33"
+                    data-proof="addition"
+                  >
+                    <p class="review-ask">
+                      <strong>Big weight first</strong>
+                      <span>Did my search have to finish adding the chain?</span>
+                    </p>
+                    <p class="review-reason">
+                      No. C and T tied after the second +1. With nonnegative weights the unfinished path could
+                      only tie or cost more. Raise the direct price to see my search add all four ones.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=cheaper#example" data-try
+                      >Try Higher direct price →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="last"
+                    data-main="integer-priority"
+                    data-compare="float-addition"
+                    data-test="addition-control"
+                    data-test-line="52"
+                    data-proof="addition"
+                  >
+                    <p class="review-ask">
+                      <strong>Big weight last</strong>
+                      <span>Does changing the order of the weights change their sum?</span>
+                    </p>
+                    <p class="review-reason">
+                      The exact sum is the same. Adding the four ones first keeps them visible to
+                      floating-point addition.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=chain#example" data-try
+                      >Try Big weight first →</a
+                    >
+                  </div>
+                  <div
+                    class="review-path"
+                    data-path="cheaper"
+                    data-main="integer-priority"
+                    data-compare="float-addition"
+                    data-test="cost-order-test"
+                    data-test-line="42"
+                    data-proof="addition"
+                  >
+                    <p class="review-ask">
+                      <strong>Higher direct price</strong>
+                      <span>Would an assertion about the path alone catch this?</span>
+                    </p>
+                    <p class="review-reason">
+                      All three paths agree. The second comparison on line 42 checks the distance too. This
+                      price is an extra control.
+                    </p>
+                    <a class="text-link" href="astar-ordering.html?input=chain#example" data-try
+                      >Try Big weight first →</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="case-section" id="changes">
+            <h2>What would you approve?</h2>
+            <div class="route-checks" hidden>
+              <fieldset>
+                <legend>Which checks would you require?</legend>
+                <p>
+                  Try the spaced control alone, then add a harder input. A version must choose the cheaper
+                  route and report its cost correctly.
+                </p>
+                <div>
+                  <label><input type="checkbox" value="short" /> Short edge</label
+                  ><label><input type="checkbox" value="spread" /> Spaced control</label
+                  ><label><input type="checkbox" value="round" /> Two close prices</label
+                  ><label><input type="checkbox" value="chain" /> Big weight first</label
+                  ><label><input type="checkbox" value="cheaper" /> Higher direct price</label>
+                </div>
+              </fieldset>
+              <output aria-live="polite" aria-atomic="true"></output>
+            </div>
+            <h3>Bound each step toward T</h3>
+            <p>
+              The estimate can fall by at most the price of the edge you take. Follow that rule all the way to
+              T, where the estimate is zero, and the remaining price can never be less than the estimate.
+            </p>
+            <p>
+              That also keeps the score from falling along a path. When T comes first, no unfinished route can
+              undercut it. I measure each node’s distance to this target once. Only a step that gets closer
+              can limit the scale. A free step toward T forces it to zero.
+            </p>
+            <h3>Keep the order until the choice is made</h3>
+            <p>
+              I put the stored weights and measured distances into integer units and keep the scale as a
+              ratio. The price paid and the estimate share a denominator. The queue can compare whole numbers
+              without rounding away a difference.
+            </p>
+            <p>
+              Turning guidance off would avoid the first two failures. It can visit extra nodes and still
+              loses the ones if the running sum rounds. Changing the tie rule only helps when there’s a tie.
+              Exact sums with no guidance also work here. I kept guidance so the search can pass over
+              unpromising branches.
+            </p>
+            <p>
+              The tradeoff is more work up front. The algorithm scans edges, stores distances and converts
+              distinct prices. Dense graphs with many different fractional prices can need more memory and
+              larger integers.
+            </p>
+            <h3>Keep reachability separate</h3>
+            <p>
+              A route can exist even if its price is too large to report. Both the original and the proposed
+              patch called that destination unreachable. The merged A* raises a range error when that target
+              wins. A huge side path doesn’t disqualify a cheaper, reportable route.
+            </p>
+          </section>
+          <section class="case-section" id="evidence">
+            <h2>Evidence and its limits</h2>
+            <div class="evidence">
+              <div class="evidence-row">
+                <strong id="proof-layout" data-receipt="layout">Move A, keep the prices</strong>
+                <div>
+                  The original paid 1.1 on the tiny layout and 1 on the spaced control. The proposed patch and
+                  my repair paid 1 on each. This test alone cannot tell the fixes apart.
+                </div>
+              </div>
+              <div class="evidence-row">
+                <strong id="proof-rounding" data-receipt="rounding">Separate two neighboring prices</strong>
+                <div>
+                  I checked 9e−12 and the 64 positions on each side using Python’s math.nextafter. With S → A
+                  priced at 0.5 and A → T at 3, the proposal chose the costlier route 15 times out of 129. I
+                  swapped those prices. The sum stayed 3.5, but the proposal missed none. The original and my
+                  fix chose the cheaper route throughout both runs.
+                </div>
+              </div>
+              <div class="evidence-row">
+                <strong id="proof-addition" data-receipt="addition">Count the four ones</strong>
+                <div>
+                  At identical coordinates the first two versions reported 2⁵³ on a chain costing 2⁵³ + 4. My
+                  search stopped when T tied with C at 2⁵³ + 2 and won the tie. Raising the direct price to
+                  2⁵³ + 6 made my search add all four ones. All three searches then chose the chain, but the
+                  first two still reported 2⁵³.
+                </div>
+              </div>
+            </div>
+            <h3>Reproduce the comparison</h3>
+            <p>
+              I ran the registered Python searches on directed graphs before and after saving and reloading
+              them as JSON. I added each possible path’s stored weights as fractions, independently of both
+              algorithms. These are recorded core results. Moving a node selects a measured input. It doesn’t
+              run the desktop app.
+            </p>
+            <ol>
+              <li>
+                Start with the
+                <a href="https://github.com/jguida941/dijkstra-dashboard/issues/6">short-edge example</a>, the
+                <a href="https://github.com/jguida941/dijkstra-dashboard/issues/6#issuecomment-7756125923"
+                  >rounded tie</a
+                >
+                or the <a href="https://github.com/jguida941/dijkstra-dashboard/issues/17">four additions</a>.
+                For the last one, select <code>astar</code> in place of <code>dijkstra</code>.
+              </li>
+              <li>
+                Use Python 3.12 with <code>PYTHONPATH=src</code> at each checkout. Compare the
+                <a
+                  href="https://github.com/jguida941/dijkstra-dashboard/blob/0fa994dd316005787349234df930d4e100af98d4/src/dijkstra_dashboard/core/algorithms/astar.py"
+                  >original 0fa994d</a
+                >,
+                <a
+                  href="https://github.com/Yurii201811/dijkstra-dashboard/blob/0876993453be77653ac8e94e54a6f43bb599f374/tests/core/test_astar.py#L54-L70"
+                  >Yurii201811’s patch and tests 0876993</a
+                >
+                and
+                <a
+                  href="https://github.com/jguida941/dijkstra-dashboard/blob/c9d1b4b1716781076e5abb51271a5fe4b579dd98/src/dijkstra_dashboard/core/algorithms/astar.py"
+                  >merged A* c9d1b4b</a
+                >.
+              </li>
+              <li>
+                Inspect
+                <a href="https://github.com/jguida941/dijkstra-dashboard/pull/16">my change in PR #16</a>. Run
+                the
+                <a
+                  href="https://github.com/jguida941/dijkstra-dashboard/blob/c9d1b4b1716781076e5abb51271a5fe4b579dd98/tests/core/test_astar_order.py"
+                  >order tests</a
+                >
+                and
+                <a
+                  href="https://github.com/jguida941/dijkstra-dashboard/blob/c9d1b4b1716781076e5abb51271a5fe4b579dd98/tests/core/test_astar_result.py"
+                  >result tests</a
+                >
+                from the merged checkout with
+                <code>python -m pytest tests/core/test_astar_order.py tests/core/test_astar_result.py</code>.
+              </li>
+            </ol>
+            <p>
+              This checks nonnegative stored weights. It can’t recover precision lost before storage. Equally
+              cheap routes can differ. These examples don’t settle
+              <a href="https://github.com/jguida941/dijkstra-dashboard/issues/15"
+                >overflow in other algorithms</a
+              >,
+              <a href="https://github.com/jguida941/dijkstra-dashboard/issues/17">Dijkstra’s addition</a> or
+              <a href="https://github.com/jguida941/dijkstra-dashboard/issues/18">Bellman–Ford</a>.
+            </p>
+            <details class="route-license">
+              <summary>Source credit and license</summary>
+              <p>
+                Dashboard code by Justin Guida. The proposed cutoff change and its tests are by Yurii Bakurov
+                (@Yurii201811).
+              </p>
+              <pre>
+MIT License
+
+Copyright (c) 2025 Justin Guida
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre
+              >
+            </details>
+          </section>
+          <aside class="connection" id="continue">
+            <p class="eyebrow">Related investigation</p>
+            <h2>
+              <a href="course-advisor.html#example"
+                >Is this course in the cycle or just waiting on it? <span aria-hidden="true">→</span></a
+              >
+            </h2>
+            <div class="case-return">
+              <a class="text-link" href="code-review.html#investigations">All investigations</a>
+              <a class="text-link" href="projects.html#project-dijkstra-dashboard"
+                >Dijkstra Path Visualizer in Projects</a
+              ><a class="text-link" href="https://github.com/jguida941/dijkstra-dashboard"
+                >Project on GitHub ↗</a
+              >
+            </div>
+          </aside>
+        </div>
+      </main>
+      <footer class="footer">
+        <a class="footer-name" href="../index.html"><strong>Justin Guida</strong> Portfolio</a>
+        <nav aria-label="Footer">
+          <a href="aboutme.html">About</a><a href="contact.html">Contact</a>
+          <a href="code-review.html">Engineering Workbench</a>
+          <a
+            class="github-link"
+            href="https://github.com/jguida941"
+            aria-label="GitHub profile"
+            title="GitHub profile"
+            ><!-- GitHub Primer Octicons mark-github-24 at 3f36397ea8dc694ec2e5f10440a8a1baa19acaa7
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+--><svg
+              fill="currentColor"
+              aria-hidden="true"
+              focusable="false"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"
+              /></svg
+          ></a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>
