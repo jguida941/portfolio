@@ -7,9 +7,10 @@
 ![Software Assurance](https://img.shields.io/badge/Focus-Software_Assurance-475569?style=flat-square)
 ![Private Source](https://img.shields.io/badge/Source-Private-30363d?style=flat-square&logo=github)
 
-This repo brings together previous academic projects, independently developed software, open-source contributions, and engineering case studies.
+**The front end is under active development as I explore ways to make unfamiliar bugs easier to understand through visualization. While my primary focus is backend engineering, I’m continuing to refine the interface and user experience.**
 
 Includes code reviews, architectural analysis, interactive demonstrations, and testing to showcase how I investigate engineering problems, trace their underlying causes, and evaluate potential solutions. Each case study presents the relevant implementation, technical challenges, architectural decisions, supporting evidence, and remaining limitations and trade-offs. 
+
 
 This reflects my broader approach to software engineering: understanding systems at their source, investigating how failures propagate across components, and developing solutions that improve correctness, reliability, performance, and maintainability.
 
