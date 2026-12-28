@@ -319,13 +319,13 @@
     },
     {
       "path": "assets/previews/pysort-visualizer.webm",
-      "bytes": 394707,
-      "sha256": "4e67217d35dc77656d7b0d39d49310c8d7ae28595d27a02e72dafa73c3374498"
+      "bytes": 202029,
+      "sha256": "6ee0a9f30ee7600e7834367c946e01e22e11ce29ea7094903ea92c0f269e6cae"
     },
     {
       "path": "assets/previews/pysort-visualizer.webp",
-      "bytes": 389812,
-      "sha256": "4b63efdfc313b54e06e1929254fd2e882da34e8b0264ee9a8859dd6acc75b4c7"
+      "bytes": 324026,
+      "sha256": "5bb89f3aa56c31e06f590b1b0cc9beff00958fe80007e6e17e09b83a3795ccc3"
     },
     {
       "path": "assets/previews/vector-sort.webm",
@@ -399,8 +399,8 @@
     },
     {
       "path": "pages/projects.html",
-      "bytes": 49764,
-      "sha256": "4a118d775783fc9119c5b6f1e6454e27a436b67a4f9d58363d93fe8e6acbf259"
+      "bytes": 49801,
+      "sha256": "5b19675ed73ca36e5446d7e8a0a66e29d515cacf8bde583bfdd1e5fd324c10aa"
     },
     {
       "path": "pages/voiceterm-delivery.html",
