@@ -108,6 +108,9 @@
     followStep();
   });
 
+  // A fragment inside a result opens its native disclosure without scripts.
+  // With the reader active, land at the action and let run control the reveal.
+  const replay = document.getElementById(location.hash.slice(1))?.matches("[data-reader-result]");
   function fromURL() {
     const address = new URL(location.href);
     const { searchParams: q, hash } = address;
@@ -125,15 +128,23 @@
     }
     // An explicit excerpt must also survive the next section link.
     if (hash.startsWith("#read-") && snippets.has(hash.slice(6))) q.set("file", hash.slice(6));
-    if (address.href !== location.href) history.replaceState(history.state, "", address);
+    if (replay && !current) address.hash = start;
     const requested = q.get("input");
-    const draft = history.state?.draft;
+    // A new fragment starts without state. Mark even unanswered visits so
+    // Back never borrows a later prediction for the same question.
+    const draft = history.state
+      ? history.state.draft
+      : (requested || initial) === current?.input
+        ? current.draft
+        : null;
+    if (!history.state || address.href !== location.href) history.replaceState({ draft }, "", address);
     const input = paths.has(requested) && (requested !== "custom" || draft) ? requested : initial;
     const view = q.get("review");
     const file = q.get("file");
     return {
       input,
       draft,
+      checks: q.get("checks"),
       run: q.get("run") === "1",
       view: modes.includes(view) ? view : "code",
       file: snippets.has(file) ? file : null,
@@ -144,13 +155,14 @@
   function address(state) {
     const url = new URL(location.href);
     const q = url.searchParams;
-    for (const key of ["input", "review", "file", "line", "run"]) q.delete(key);
+    for (const key of ["input", "review", "file", "line", "run", "checks"]) q.delete(key);
     if (state.input !== initial || state.view !== "code" || state.run || state.file)
       q.set("input", state.input);
     if (state.view !== "code") q.set("review", state.view);
     if (state.file) q.set("file", state.file);
     if (state.line) q.set("line", state.line);
     if (state.run) q.set("run", "1");
+    if (state.checks != null) q.set("checks", state.checks);
     return url;
   }
 
@@ -209,9 +221,11 @@
       snippets.get(main).before(snippets.get(compare));
     }
     points = all(shelf, "[data-code]:not([hidden]) .marked");
-    // A scenario can start in the middle of a shared test. Explicit exploration
+    // A scenario can start in the middle of a shared excerpt. Explicit exploration
     // (including a copied line) wins over that starting point.
-    const preferred = state.line || (menu.value === test ? Number(path.dataset.testLine) : null);
+    const startLine =
+      menu.value === test ? path.dataset.testLine : menu.value === main ? path.dataset.mainLine : null;
+    const preferred = state.line || Number(startLine);
     const selected =
       points.find(
         (el) => el.closest("[data-code]").dataset.code === menu.value && Number(el.dataset.line) === preferred
@@ -265,7 +279,8 @@
     const input = inputOf(link);
     // Starting the same question is different from visiting a section of it.
     if (input === current.input) demonstration.restart?.();
-    commit({ input, view: "code", run }, { activate: true, hash: start });
+    commit({ input, view: "code", run, checks: current.checks }, { activate: true, hash: start });
+    if (example.contains(link)) return;
     const heading = example.querySelector("h2");
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -303,8 +318,12 @@
     if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
   }
 
+  // Show, Hide and test selection update this visit, including the line link.
+  function revise(choice) {
+    commit({ ...current, ...choice }, { replace: true, activate: true });
+  }
   // A preview follows the current reading context without writing browser history.
-  demonstration.bind(choose, reset, (input) => render({ ...current, input }, true));
+  demonstration.bind(choose, reset, (input) => render({ ...current, input }, true), revise);
   for (const button of buttons) {
     button.onclick = () => {
       commit({ ...current, view: button.dataset.read, file: null, line: null }, { hash: "source" });
@@ -340,7 +359,7 @@
       showLine();
     };
   }
-  for (const link of [hero, ...all(reader, "[data-try]")]) link.onclick = jump;
+  for (const link of [hero, ...all(study, "[data-try]")]) link.onclick = jump;
   // After replaceState, Firefox can resolve a relative section link against
   // the earlier query. Change just the fragment of the current address.
   // Native traversal still owns scrolling, focus, Back and modified clicks.
@@ -356,29 +375,16 @@
   reader.querySelector(".reader-controls").hidden = false;
   render(original, true);
   steps.hidden = false;
-  // Native fragment navigation keeps the active example. The draft is local to
-  // this history entry and is never put into an address or a shared line link.
-  window.addEventListener("popstate", () => {
-    const state = fromURL();
-    if (
-      current.input === "custom" &&
-      !history.state &&
-      new URL(location.href).searchParams.get("input") === "custom"
-    ) {
-      history.replaceState({ draft: current.draft }, "", location.href);
-      return;
-    }
-    render(state, true);
-  });
+  window.addEventListener("popstate", () => render(fromURL(), true));
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) return render(fromURL(), true);
-    // Firefox can resolve a deep receipt against the taller static page.
-    // Correct a missed arrival after enhancement, never an existing reading position.
-    const receipt = evidence.querySelector("[data-receipt]:target");
-    if (receipt && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
-      const rect = receipt.getBoundingClientRect();
+    // Firefox can still scroll to the original static target on arrival.
+    // Correct a missed landing only on a new visit.
+    const landing = replay ? example.querySelector("h2") : evidence.querySelector("[data-receipt]:target");
+    if (landing && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+      const rect = landing.getBoundingClientRect();
       if (rect.top < document.querySelector(".section-nav").offsetHeight || rect.bottom > innerHeight) {
-        receipt.scrollIntoView({ behavior: "instant" });
+        landing.scrollIntoView({ behavior: "instant" });
       }
     } else if (
       (location.hash === "#source" || location.hash.startsWith("#read-")) &&
