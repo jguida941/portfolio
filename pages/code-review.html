@@ -7,8 +7,8 @@
     <meta name="color-scheme" content="dark" />
     <title>Engineering Workbench | Justin Guida</title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=0bfea0d90825" />
-    <script src="../assets/js/portfolio.js?v=482fcb5c975d" defer></script>
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=013b00d3506d" />
+    <script src="../assets/js/portfolio.js?v=48c6e8115dd5" defer></script>
     <link rel="stylesheet" href="../assets/css/workbench.css?v=d615a5f92eb9" />
     <script src="../assets/js/contact-model.js?v=edb760dce6a7" defer></script>
     <script src="../assets/js/workbench.js?v=4964b4337b13" defer></script>
@@ -33,90 +33,75 @@
       </header>
       <main id="main">
         <section class="section" id="investigations" aria-labelledby="investigations-title">
-          <p class="eyebrow">Engineering Workbench</p>
-          <h1 id="investigations-title">What does the result prove?</h1>
-          <p class="lede">
-            Pick a question to try the example, inspect the code and see how I checked the result.
-          </p>
-          <ul class="investigation-grid">
-            <li>
-              <a href="voiceterm-delivery.html"
-                ><span class="case-meta">VoiceTerm · Verified repair</span
-                ><strong>Should an editable prompt say “Responding”?</strong
-                ><span
-                  >VoiceTerm showed “Responding” while a prompt was still editable. I traced the status to an
-                  unconditional state change and made submission the deciding condition.</span
-                ><span class="case-evidence"
-                  >Recorded from native tests <span aria-hidden="true">→</span></span
-                ></a
-              >
-            </li>
-            <li>
-              <a href="contact-service.html"
-                ><span class="case-meta">Contact Service · Test design</span
-                ><strong>Can a rejected edit still change a contact?</strong
-                ><span
-                  >The Java update already validated every field before writing. I kept the original test and
-                  added three cases that expose a faulty update that the first four missed.</span
-                ><span class="case-evidence"
-                  >Browser model and recorded Java results <span aria-hidden="true">→</span></span
-                ></a
-              >
-            </li>
-            <li>
-              <a href="contact-ownership.html"
-                ><span class="case-meta">Contact Service · Verified repair</span
-                ><strong>Who can change a stored contact?</strong
-                ><span>I saved Ada in an address book. Can you change her name without pressing Save?</span
-                ><span class="case-evidence">Recorded Java runs <span aria-hidden="true">→</span></span></a
-              >
-            </li>
-            <li>
-              <a href="course-advisor.html"
-                ><span class="case-meta">Course Advisor · Algorithm design</span
-                ><strong>Is this course in the cycle or just waiting on it?</strong
-                ><span
-                  >I separated a circular dependency from courses it blocks so the planner can explain which
-                  prerequisites need attention.</span
-                ><span class="case-evidence">Recorded C++ results <span aria-hidden="true">→</span></span></a
-              >
-            </li>
-            <li>
-              <a href="mongodb-dashboard.html"
-                ><span class="case-meta">Rescue Animal Dashboard · Failure handling</span
-                ><strong>Does an empty table mean nothing matched?</strong
-                ><span
-                  >A database failure looked like a successful search with no matches. I kept the error
-                  distinct through the data layer and the dashboard callback.</span
-                ><span class="case-evidence"
-                  >Recorded browser and Python results <span aria-hidden="true">→</span></span
-                ></a
-              >
-            </li>
-            <li>
-              <a href="dashboard-query.html"
-                ><span class="case-meta">Rescue Animal Dashboard · Data architecture</span
-                ><strong>When does a wider index save a read?</strong
-                ><span
-                  >The first page and the breed chart use the same filter. I compared the work each query did
-                  and checked that an index change kept the results intact.</span
-                ><span class="case-evidence"
-                  >Historical database and browser run <span aria-hidden="true">→</span></span
-                ></a
-              >
-            </li>
-            <li>
-              <a href="astar-ordering.html"
-                ><span class="case-meta">Dijkstra Path Visualizer · My fix merged in PR #16</span
-                ><strong>Which route should A* take?</strong
-                ><span
-                  >I found a routing bug by moving one node without changing any prices. Yurii Bakurov
-                  proposed a fix. I tested it and built my own.</span
-                ><span class="case-evidence">Recorded Python runs <span aria-hidden="true">→</span></span></a
-              >
-            </li>
-          </ul>
-          <a class="text-link" href="#workbench">Open Java source and comparison ↓</a>
+          <h1 id="investigations-title">Interactive code reviews</h1>
+          <p class="lede">Try an example and check my tests.</p>
+          <div class="review-list">
+            <article>
+              <h2>VoiceTerm</h2>
+              <div>
+                <p class="project-investigation">
+                  <a class="text-link" href="voiceterm-delivery.html"
+                    ><strong>Should an editable prompt say “Responding”?</strong>
+                    <span aria-hidden="true">→</span></a
+                  >
+                </p>
+              </div>
+            </article>
+            <article>
+              <h2>Contact Service</h2>
+              <div>
+                <p class="project-investigation">
+                  <a class="text-link" href="contact-service.html"
+                    ><strong>Can a rejected edit still change a contact?</strong>
+                    <span aria-hidden="true">→</span></a
+                  >
+                </p>
+                <p class="project-investigation">
+                  <a class="text-link" href="contact-ownership.html"
+                    ><strong>Can I change a name without pressing Save?</strong>
+                    <span aria-hidden="true">→</span></a
+                  >
+                </p>
+              </div>
+            </article>
+            <article>
+              <h2>Course Advisor</h2>
+              <div>
+                <p class="project-investigation">
+                  <a class="text-link" href="course-advisor.html?input=CSCI400"
+                    ><strong>What’s blocking this course?</strong> <span aria-hidden="true">→</span></a
+                  >
+                </p>
+              </div>
+            </article>
+            <article>
+              <h2>Rescue Animal Dashboard</h2>
+              <div>
+                <p class="project-investigation">
+                  <a class="text-link" href="mongodb-dashboard.html?input=outage"
+                    ><strong>No animals found, or did the search fail?</strong>
+                    <span aria-hidden="true">→</span></a
+                  >
+                </p>
+                <p class="project-investigation">
+                  <a class="text-link" href="dashboard-query.html?input=transfer"
+                    ><strong>Why load every animal to show ten?</strong> <span aria-hidden="true">→</span></a
+                  >
+                </p>
+              </div>
+            </article>
+            <article>
+              <h2>Dijkstra Path Visualizer</h2>
+              <div>
+                <p class="project-investigation">
+                  <a class="text-link" href="astar-ordering.html"
+                    ><strong>Can A* miss a cheaper route?</strong> <span aria-hidden="true">→</span></a
+                  >
+                </p>
+              </div>
+            </article>
+          </div>
+          <a class="text-link" href="#workbench">Browse the Contact Service files and comparison ↓</a>
         </section>
         <header class="wb-intro">
           <div>

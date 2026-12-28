@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="The first page and the breed chart use the same filter. I compared the work each query did and checked that an index change kept the results intact."
+      content="I changed how the dashboard loads one page of results. Compare what reached the browser, then see how much work the database did for the list and the breed chart."
     />
     <meta name="color-scheme" content="dark" />
-    <title>When does a wider index save a read? | Justin Guida</title>
+    <title>Why load every animal to show ten? | Justin Guida</title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=0bfea0d90825" />
-    <script src="../assets/js/portfolio.js?v=482fcb5c975d" defer></script>
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=013b00d3506d" />
+    <script src="../assets/js/portfolio.js?v=48c6e8115dd5" defer></script>
     <link rel="stylesheet" href="../assets/css/investigation.css?v=2cea448b055e" />
-    <script src="../assets/js/case-reader.js?v=64c69552af74" defer></script>
+    <script src="../assets/js/case-reader.js?v=437a8a1e4d06" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -42,15 +42,15 @@
             <strong>Rescue Animal Dashboard</strong> &middot; Data architecture &middot; Historical database
             and browser run
           </p>
-          <h1>When does a wider index save a read?</h1>
+          <h1>Why load every animal to show ten?</h1>
           <p class="lede">
-            The first page and the breed chart use the same filter. I compared the work each query did and
-            checked that an index change kept the results intact.
+            I changed how the dashboard loads one page of results. Compare what reached the browser, then see
+            how much work the database did for the list and the breed chart.
           </p>
           <p class="meta-line">Python · MongoDB · PyMongo · Dash · Jupyter</p>
           <div class="actions">
-            <a class="button primary" href="dashboard-query.html?input=mountain-chart#example"
-              >Try breed chart
+            <a class="button primary" href="dashboard-query.html?input=transfer#example"
+              >Compare data sent
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
                 <path
                   d="M8 2v12m-5-5 5 5 5-5"
@@ -1272,8 +1272,8 @@ def load_page(db, rescue_query, filter_query, sort_by, page, page_size):
           <aside class="connection" id="continue">
             <p class="eyebrow">Related investigation</p>
             <h2>
-              <a href="mongodb-dashboard.html#example"
-                >Does an empty table mean nothing matched? <span aria-hidden="true">→</span></a
+              <a href="mongodb-dashboard.html?input=outage#example"
+                >No animals found, or did the search fail? <span aria-hidden="true">→</span></a
               >
             </h2>
             <div class="case-return">

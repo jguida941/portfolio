@@ -10,9 +10,9 @@
     <meta name="color-scheme" content="dark" />
     <title>Software engineering portfolio | Justin Guida</title>
     <link rel="stylesheet" href="assets/css/theme.css?v=38c37da2b0f9" />
-    <link rel="stylesheet" href="assets/css/portfolio.css?v=0bfea0d90825" />
-    <script src="assets/js/portfolio.js?v=482fcb5c975d" defer></script>
-    <link rel="stylesheet" href="assets/css/home.css?v=e9cb0929b56d" />
+    <link rel="stylesheet" href="assets/css/portfolio.css?v=013b00d3506d" />
+    <script src="assets/js/portfolio.js?v=48c6e8115dd5" defer></script>
+    <link rel="stylesheet" href="assets/css/home.css?v=5d9c17c4c147" />
     <script src="assets/js/contact-model.js?v=edb760dce6a7" defer></script>
     <script src="assets/js/home.js?v=8b077832c40f" defer></script>
     <script src="assets/js/delivery-trace.js?v=cb3afe2c629d" defer></script>
@@ -42,18 +42,17 @@
           <div class="hero-copy">
             <p class="eyebrow">Software engineer</p>
             <h1>I’m Justin Guida.</h1>
+            <p>I build systems software, full-stack applications and tools for developers.</p>
             <p>
-              I build systems software, full-stack applications and developer infrastructure. My projects
-              range from terminal tools to interactive algorithm visualizers.
-            </p>
-            <p>
-              At SemVerity Labs, I investigate failures that slip past tests. I trace their causes and compare
-              designs in experiments you can repeat.
+              At SemVerity Labs, I investigate failures that slip past tests. Try an example, then review my
+              code and the tests behind it.
             </p>
             <div class="actions">
               <a class="button primary" href="pages/code-review.html"
-                >Open workbench <span aria-hidden="true">→</span></a
-              >
+                >Explore 7 problems
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                  <path d="M8 2v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none" /></svg
+              ></a>
               <a class="text-link" href="pages/projects.html">View projects</a>
             </div>
           </div>
@@ -73,7 +72,7 @@
                   stroke-linejoin="round"
                 >
                   <path d="M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8" /></svg
-                >Tests</button
+                >Contacts</button
               ><button type="button" id="show-dashboard-query" aria-controls="finding-dashboard-query">
                 <svg
                   aria-hidden="true"
@@ -90,7 +89,7 @@
                   <path
                     d="M4 6a8 3.5 0 1 0 16 0 8 3.5 0 1 0-16 0ZM4 6v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0"
                   /></svg
-                >Data</button
+                >Animals</button
               ><button type="button" id="show-course-advisor" aria-controls="finding-course-advisor">
                 <svg
                   aria-hidden="true"
@@ -105,7 +104,7 @@
                   stroke-linejoin="round"
                 >
                   <path d="M9.5 3h5v5h-5zM3 16h5v5H3zm13 0h5v5h-5zM12 8v4m-6.5 4v-4h13v4" /></svg
-                >Graphs
+                >Courses
               </button>
               <button type="button" id="show-routes" aria-controls="routes">
                 <svg
@@ -123,11 +122,17 @@
                   <path
                     d="M5 15l5.6-8.3m2.8 0L19 15M8 18h8M9.5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0ZM2.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0Zm14 0a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0Z"
                   /></svg
-                >Path visualizer
+                >Routes
               </button>
             </div>
             <div class="showcase-examples">
               <div class="finding" id="finding-contact-service" data-finding="model-parity">
+                <p class="project-investigation">
+                  <a class="text-link" href="pages/contact-ownership.html"
+                    ><strong>Can I change a name without pressing Save?</strong>
+                    <span aria-hidden="true">→</span></a
+                  >
+                </p>
                 <div class="finding-heading">
                   <a href="pages/contact-service.html?input=reveal&amp;run=1"
                     >Contact Service · Test design</a
@@ -148,8 +153,8 @@
                   </dl>
                 </div>
                 <p class="finding-note">
-                  I deliberately changed a working update to save the name before checking the address. Both
-                  versions rejected the edit. Reusing Alex hid the mistake. Trying Jordan exposed it.
+                  I made a faulty version that saved the name before checking the address. Both versions
+                  rejected the edit. Trying a new name exposed the mistake.
                 </p>
                 <p class="finding-origin">Recorded comparison of Java and JavaScript</p>
                 <div class="case-links">
@@ -162,6 +167,12 @@
                 </div>
               </div>
               <div class="finding" id="finding-dashboard-query" data-finding="transfer">
+                <p class="project-investigation">
+                  <a class="text-link" href="pages/mongodb-dashboard.html?input=outage"
+                    ><strong>No animals found, or did the search fail?</strong>
+                    <span aria-hidden="true">→</span></a
+                  >
+                </p>
                 <div class="finding-heading">
                   <a href="pages/dashboard-query.html?input=transfer"
                     >Rescue Animal Dashboard · Data architecture</a
@@ -188,7 +199,7 @@
                     </figcaption>
                   </figure>
                 </div>
-                <h2>How much data does one page need?</h2>
+                <h2>Why load every animal to show ten?</h2>
                 <div class="finding-contrast">
                   <p id="measure-dashboard-query">Animal records sent to the browser for page one</p>
                   <dl aria-labelledby="measure-dashboard-query">
@@ -241,7 +252,7 @@
                     </figcaption>
                   </figure>
                 </div>
-                <h2>Which courses actually form the cycle?</h2>
+                <h2>What’s blocking this course?</h2>
                 <div class="finding-contrast">
                   <p id="measure-course-advisor">Prerequisites in a seven-course catalog</p>
                   <dl aria-labelledby="measure-course-advisor">
@@ -270,6 +281,11 @@
                 </div>
               </div>
               <div id="routes" class="route-section">
+                <p class="project-investigation">
+                  <a class="text-link" href="pages/astar-ordering.html"
+                    ><strong>Can A* miss a cheaper route?</strong> <span aria-hidden="true">→</span></a
+                  >
+                </p>
                 <figure
                   class="route-demo"
                   data-live-app
@@ -498,28 +514,28 @@
               aria-controls="perspective-panel-trace"
               data-perspective-tab="trace"
             >
-              State changes</button
+              Voice typing</button
             ><button
               type="button"
               id="perspective-tab-evidence"
               aria-controls="perspective-panel-evidence"
               data-perspective-tab="evidence"
             >
-              Test inputs</button
+              Rejected edits</button
             ><button
               type="button"
               id="perspective-tab-architecture"
               aria-controls="perspective-panel-architecture"
               data-perspective-tab="architecture"
             >
-              Data ownership</button
+              Unsaved edits</button
             ><button
               type="button"
               id="perspective-tab-real-use"
               aria-controls="perspective-panel-real-use"
               data-perspective-tab="real-use"
             >
-              Failure states
+              Empty results
             </button>
           </div>
           <div class="perspective-panel" id="perspective-panel-trace" data-perspective-panel="trace">
@@ -723,17 +739,17 @@
             data-perspective-panel="architecture"
           >
             <div class="perspective-principle">
-              <h3>Who can change the record?</h3>
+              <h3>What if I never press Save?</h3>
               <p>
-                If you give a service a contact, should edits on your copy also change what the service
-                remembers? In Contact Service, only the service should be able to change its records.
+                Change a contact after you hand it to the address book. Should your edits change what the next
+                person sees?
               </p>
               <a
                 class="review-test"
                 href="pages/contact-ownership.html?input=caller&amp;review=compare#source"
                 >Compare ContactService.java <span aria-hidden="true">→</span></a
               ><a class="text-link" href="pages/contact-ownership.html?input=caller#example"
-                >Edit the caller’s copy</a
+                >Edit the original contact</a
               >
             </div>
             <div class="evidence-rows" role="group" aria-label="The ownership decision">

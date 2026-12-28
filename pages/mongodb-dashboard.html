@@ -8,12 +8,12 @@
       content="A database failure looked like a successful search with no matches. I kept the error distinct through the data layer and the dashboard callback."
     />
     <meta name="color-scheme" content="dark" />
-    <title>Does an empty table mean nothing matched? | Justin Guida</title>
+    <title>No animals found, or did the search fail? | Justin Guida</title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=38c37da2b0f9" />
-    <link rel="stylesheet" href="../assets/css/portfolio.css?v=0bfea0d90825" />
-    <script src="../assets/js/portfolio.js?v=482fcb5c975d" defer></script>
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=013b00d3506d" />
+    <script src="../assets/js/portfolio.js?v=48c6e8115dd5" defer></script>
     <link rel="stylesheet" href="../assets/css/investigation.css?v=2cea448b055e" />
-    <script src="../assets/js/case-reader.js?v=64c69552af74" defer></script>
+    <script src="../assets/js/case-reader.js?v=437a8a1e4d06" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -42,7 +42,7 @@
             <strong>Rescue Animal Dashboard</strong> &middot; Failure handling &middot; Recorded browser and
             Python results
           </p>
-          <h1>Does an empty table mean nothing matched?</h1>
+          <h1>No animals found, or did the search fail?</h1>
           <p class="lede">
             A database failure looked like a successful search with no matches. I kept the error distinct
             through the data layer and the dashboard callback.
@@ -1138,8 +1138,8 @@ def load_page(db, rescue_query, filter_query, sort_by, page, page_size):
           <aside class="connection" id="continue">
             <p class="eyebrow">Related investigation</p>
             <h2>
-              <a href="dashboard-query.html#example"
-                >When does a wider index save a read? <span aria-hidden="true">→</span></a
+              <a href="dashboard-query.html?input=transfer#example"
+                >Why load every animal to show ten? <span aria-hidden="true">→</span></a
               >
             </h2>
             <div class="case-return">

@@ -7,7 +7,6 @@
   const { initial, start } = reader.dataset;
   const hero = document.querySelector(".case-hero .primary");
   const inputOf = (link) => new URL(link.href).searchParams.get("input");
-  const revealing = inputOf(hero);
   const all = (root, selector) => [...root.querySelectorAll(selector)];
   const indexed = (selector, key) => new Map(all(reader, selector).map((el) => [el.dataset[key], el]));
   const paths = indexed("[data-path]", "path");
@@ -31,22 +30,24 @@
   // A course links to an existing row in the complete result table.
   function recordings() {
     const choice = example.querySelector("#scenario");
+    const action = example.querySelector("[data-reveal]");
+    const contrast = action.dataset.reveal;
     const panels = all(example, "[data-observation]");
     const courses = all(example, 'tr[id^="why-"]');
     const routes = all(example, 'a[href^="#why-"]');
     return {
+      // Restart the named investigation. Bare URLs still use their historical default.
+      resetInput: inputOf(hero),
       bind(choose, reset) {
         choice.onchange = () => choose(choice.value);
-        example.querySelector("[data-reveal]").onclick = (event) =>
-          choose(event.currentTarget.dataset.reveal);
+        action.onclick = () => choose(action.dataset.reveal);
         example.querySelector(".case-reset").onclick = reset;
         example.querySelector(".observation-actions").hidden = false;
         const summary = example.querySelector("[data-course-summary]");
         if (summary) summary.hidden = false;
       },
       show(input) {
-        const action = example.querySelector("[data-reveal]");
-        const next = input === revealing ? inputOf(paths.get(input).querySelector("[data-try]")) : revealing;
+        const next = input === contrast ? inputOf(paths.get(input).querySelector("[data-try]")) : contrast;
         action.dataset.reveal = next;
         action.textContent = "Try “" + paths.get(next).querySelector("strong").textContent + "” →";
         choice.value = input;
@@ -264,7 +265,7 @@
   function reset() {
     for (const open of all(study, "details[open]")) open.open = false;
     for (const option of all(study, 'input[type="radio"]')) option.checked = option.defaultChecked;
-    choose(initial);
+    choose(demonstration.resetInput ?? initial);
   }
 
   function ordinaryClick(event) {
@@ -380,7 +381,12 @@
     if (event.persisted) return render(fromURL(), true);
     // Firefox can still scroll to the original static target on arrival.
     // Correct a missed landing only on a new visit.
-    const landing = replay ? example.querySelector("h2") : evidence.querySelector("[data-receipt]:target");
+    const comparison = location.hash === "#source" && current.view === "compare" && !current.line;
+    const landing = comparison
+      ? document.getElementById("source")
+      : replay
+        ? example.querySelector("h2")
+        : evidence.querySelector("[data-receipt]:target");
     if (landing && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
       const rect = landing.getBoundingClientRect();
       if (rect.top < document.querySelector(".section-nav").offsetHeight || rect.bottom > innerHeight) {

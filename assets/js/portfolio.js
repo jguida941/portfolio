@@ -197,6 +197,33 @@ document.querySelectorAll("[data-switcher]").forEach((root) => {
   list.hidden = false;
 });
 
+// The same questions appear on Home, Projects and the Workbench. Browser
+// reflow can scroll before resize, especially when the gallery changes columns.
+(() => {
+  "use strict";
+  if (!document.querySelector(".project-investigation")) return;
+  let width = window.innerWidth;
+  let visible;
+  function remember() {
+    const link = document.activeElement;
+    if (
+      !link?.matches(":is(.project-investigation, .showcase, .perspective, .hero .actions) a:focus-visible")
+    )
+      return;
+    const { top, bottom } = link.getBoundingClientRect();
+    visible = bottom > 0 && top < innerHeight ? link : null;
+  }
+  document.addEventListener("focusin", remember);
+  document.addEventListener("scroll", () => {
+    // At the settled width respect a visitor scrolling away.
+    if (innerWidth === width) remember();
+  });
+  window.addEventListener("resize", () => {
+    width = innerWidth;
+    if (visible === document.activeElement) visible.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+})();
+
 // Reading aids. Every page works without this block: disclosures and in-page links are plain HTML.
 (() => {
   "use strict";

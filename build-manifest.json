@@ -19,8 +19,8 @@
     },
     {
       "path": "assets/css/home.css",
-      "bytes": 21537,
-      "sha256": "e9cb0929b56d8fe9a6d9f7c50096554feeeab82caf71ded9680c6886cb4ca7b0"
+      "bytes": 21978,
+      "sha256": "5d9c17c4c1478e66d5a14f470a21614d3ee9277d3a2b966f3682a890000bc663"
     },
     {
       "path": "assets/css/investigation.css",
@@ -39,8 +39,8 @@
     },
     {
       "path": "assets/css/portfolio.css",
-      "bytes": 37925,
-      "sha256": "0bfea0d90825a8f58b6f4dee403ff35b812ad1e89da0861158e8d2512fc78912"
+      "bytes": 38572,
+      "sha256": "013b00d3506d75b53c808eb4440bbbb5671fbe9edf347045bb59af30dcee278b"
     },
     {
       "path": "assets/css/previews.css",
@@ -209,8 +209,8 @@
     },
     {
       "path": "assets/js/app.js",
-      "bytes": 14567,
-      "sha256": "2599e596891315f128129bc7beadd35fe890cc78f541d153f26260478679beb4"
+      "bytes": 13597,
+      "sha256": "1a4b2154819c6df0db4eb79dd0a112de014cbb78d3ee7733fbc8e0286d3b25be"
     },
     {
       "path": "assets/js/assurance.js",
@@ -219,8 +219,8 @@
     },
     {
       "path": "assets/js/case-reader.js",
-      "bytes": 18953,
-      "sha256": "64c69552af74045476aa8bc789bb06aefa5a8051fd75e8d07a6be18aacdc867f"
+      "bytes": 19221,
+      "sha256": "437a8a1e4d062d3de58b14d0dcc9bcce69c562bb8cb48d2702212d06963b6ef4"
     },
     {
       "path": "assets/js/contact-model.js",
@@ -254,8 +254,8 @@
     },
     {
       "path": "assets/js/portfolio.js",
-      "bytes": 10066,
-      "sha256": "482fcb5c975d817e71bfd578f38824aac5f6d347e65cbda63b0c788e124ae6ee"
+      "bytes": 11083,
+      "sha256": "48c6e8115dd52443bcc6ce8d737e4104e3ce1bff3d33b1c031e154c08f5f8f13"
     },
     {
       "path": "assets/js/project-previews.js",
@@ -359,63 +359,63 @@
     },
     {
       "path": "index.html",
-      "bytes": 44599,
-      "sha256": "3b13f33bdcd6341345841ed380a4368371b669fa5043f83bcb8826fbabbfc432"
+      "bytes": 45419,
+      "sha256": "d1a5ce7a00103eaece53bccbfaab287dac6c98bde4e34e974367b2bd92215a4e"
     },
     {
       "path": "pages/aboutme.html",
       "bytes": 5914,
-      "sha256": "d24b0976cc91ade0c392612ff13feacde6f3708d6f8d7e9677971599c8a2ff54"
+      "sha256": "a570b08a18dddb9fcae0e23897dcec0a4a8fbf0966d1304be574ee58650b1fcb"
     },
     {
       "path": "pages/astar-ordering.html",
-      "bytes": 118983,
-      "sha256": "92c6b741f765969f6f9fa09ee6259fe751036c756debec3ed4168a86af0709f4"
+      "bytes": 118979,
+      "sha256": "a56b62cd6ab4ced5d5e3f46eb58eb25782c75be634cbc4565fd01c07a233f9fa"
     },
     {
       "path": "pages/code-review.html",
-      "bytes": 110967,
-      "sha256": "0a799d7b1d1c8ef36e636f3a76c94c1654a71f59ea59a9a61f22ad60991b79d5"
+      "bytes": 109372,
+      "sha256": "b61afbf4dbe92397de4b200ff6a82bcc729a5d8fa104bb8ac1c79cfba4d105d6"
     },
     {
       "path": "pages/contact-ownership.html",
-      "bytes": 162437,
-      "sha256": "e6029010280cc51ae95d8161309dcd10c5fafac3782398577f85ae07c45f48fe"
+      "bytes": 162513,
+      "sha256": "0510cb6d8c306e852266f220b9d058dd39c1305083b2c287dada0d322196c2cf"
     },
     {
       "path": "pages/contact-service.html",
-      "bytes": 103456,
-      "sha256": "56ad328343ee6a46ef6c63435c50716d8238b440ca13f5f374412e5624305ae7"
+      "bytes": 103466,
+      "sha256": "c52b6effcc7a511c177f336fc9ace1a5fe8b41da5fbc4de93e89e4444cb7b544"
     },
     {
       "path": "pages/contact.html",
       "bytes": 5134,
-      "sha256": "81bc0638d264101223f87e7c7dd9c3990f3d685796583a031583d27ab74eebcc"
+      "sha256": "f0f761ff359e1709d9375d6b59cb6f69e58111528a71c0acef377d643a96eb78"
     },
     {
       "path": "pages/course-advisor.html",
-      "bytes": 79437,
-      "sha256": "047c981db6435329049b392c2fb0d853f242a6fdee14394eed367ef2c68ac934"
+      "bytes": 79410,
+      "sha256": "2b1e67e95b796fd2a7db98ee64eadfebe113323bb21fa9b651403be4b7db13d9"
     },
     {
       "path": "pages/dashboard-query.html",
-      "bytes": 65015,
-      "sha256": "8c5ccbcc0c8adefee66c1f00238f6ea1b33ed73992a863444a8dc6abdd4e09bf"
+      "bytes": 65048,
+      "sha256": "37db70036bd5129978fbb0b00c205da367238931913d80aefad41a29317ad71b"
     },
     {
       "path": "pages/mongodb-dashboard.html",
-      "bytes": 57091,
-      "sha256": "c86fe0e1fc850ae9e0f9a62d8121db922028d089e66b50aca661280514bbcecb"
+      "bytes": 57104,
+      "sha256": "a871869812062bf7d97deb153141dca1a26c9625c2bfec29e075d318d8b8c3be"
     },
     {
       "path": "pages/projects.html",
-      "bytes": 49801,
-      "sha256": "5b19675ed73ca36e5446d7e8a0a66e29d515cacf8bde583bfdd1e5fd324c10aa"
+      "bytes": 50393,
+      "sha256": "25879fb65c2826933f837356f76bab357a4c0dea5bb464bc4d43183d674ff6c3"
     },
     {
       "path": "pages/voiceterm-delivery.html",
       "bytes": 39744,
-      "sha256": "64019d63bc2f01ac642c4778b6b6d00659688e44d9007014bf314e718d424e04"
+      "sha256": "378434012a4d9e70bc37fac284b296e15bb402138b7e5446eb5587069a72d60c"
     },
     {
       "path": "vendor/NOTICE.txt",

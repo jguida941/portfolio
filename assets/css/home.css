@@ -43,6 +43,21 @@
   line-height: 1.06;
   letter-spacing: -0.05em;
 }
+.homepage .project-investigation {
+  border-bottom: 1px solid var(--hairline);
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  text-wrap: balance;
+}
+.homepage .project-investigation a {
+  display: flex;
+  justify-content: space-between;
+  text-decoration: none;
+  color: var(--action-ink);
+}
+.homepage .project-investigation a:hover strong {
+  text-decoration: underline;
+}
 .homepage .hero-copy .eyebrow {
   font-size: 1.0625rem;
   color: #a0ceff;
@@ -58,6 +73,9 @@
   font-size: 1.3125rem;
   line-height: 1.45;
   margin-top: 22px;
+}
+.homepage .introduction .primary svg {
+  transform: rotate(-90deg);
 }
 .homepage .actions {
   gap: 8px 22px;

@@ -1434,6 +1434,10 @@ a.graph-node:focus-visible rect {
 }
 
 /* Selected public projects. Static cards are readable before JS enhances browsing. */
+/* The shortcut crosses the whole gallery, including lazy-loading previews. */
+html:has(#case-files:target) {
+  scroll-behavior: auto;
+}
 .gallery-hero {
   padding-bottom: 32px;
 }
@@ -1443,11 +1447,15 @@ a.graph-node:focus-visible rect {
 .gallery-hero .lede {
   max-width: 40em;
 }
-.gallery-principle {
-  max-width: 76ch;
-  margin: 18px 0 0;
-  font-size: 1rem;
-  color: var(--ink-dim);
+.gallery-hero .actions {
+  margin-top: 20px;
+  gap: 12px 24px;
+}
+.gallery-hero .button {
+  gap: 9px;
+}
+.gallery-hero .minor {
+  margin: 0;
 }
 .project-grid {
   display: grid;
@@ -1788,54 +1796,87 @@ a.graph-node:focus-visible rect {
 .profile-link:hover {
   text-decoration: underline;
 }
+/* A question stays beside its project and any other problems in the same project. */
 #investigations {
   border-top: 0;
-  padding: clamp(32px, 5vw, 60px) 0 32px;
+  padding: clamp(28px, 4vw, 48px) 0 32px;
 }
 #investigations .lede {
-  margin-top: 20px;
-  max-width: 60ch;
+  margin: 14px 0 0;
+  max-width: 66ch;
 }
-.investigation-grid {
+.review-list {
+  margin-block: clamp(20px, 3vw, 32px) 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+.review-list article {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 32px 0 18px;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: minmax(13rem, 30%) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 24px;
+  padding-block: 8px;
+  border-top: 1px solid var(--hairline);
 }
-.investigation-grid a {
+.review-list article :is(h2, h3) {
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-dim);
+  margin: 0;
+}
+.project-investigation {
+  margin: 10px 0 0;
+}
+.project-investigation .text-link {
+  gap: 0.625rem;
+}
+:is(.project-investigation, .showcase, .perspective, .hero .actions) a {
+  scroll-margin-block: 0.75rem;
+}
+.project-investigation strong {
+  font-weight: inherit;
+  color: inherit;
+}
+.review-list .project-investigation {
+  margin: 0;
+}
+.review-list .text-link {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: var(--ink);
-  padding: clamp(18px, 2.5vw, 30px);
-  border-radius: var(--radius-panel);
-  background: #111318;
-  border: 1px solid var(--hairline);
-  height: 100%;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: max(3.25rem, var(--control));
+  padding-block: 10px;
+  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink-strong);
   text-decoration: none;
 }
-.investigation-grid a:hover,
-.investigation-grid a:focus-visible {
-  border-color: #83beff;
-  background: #151a22;
+.review-list .text-link span {
+  color: var(--action-ink);
+  font-size: 1.25rem;
 }
-.investigation-grid .case-meta,
-.case-evidence {
-  font-size: 0.9375rem;
-  color: #a0ceff;
+.review-list .text-link:is(:hover, :focus-visible) {
+  color: var(--action-ink);
 }
-.investigation-grid strong {
-  font-size: clamp(1.375rem, 2vw, 1.6875rem);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-  color: var(--ink-strong);
+.review-list .text-link:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
-.case-evidence {
-  margin-top: auto;
-  padding-top: 6px;
+@media (max-width: 44rem) {
+  .review-list article {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 14px 4px;
+  }
+  .review-list article :is(h2, h3) {
+    font-size: var(--type-label);
+  }
+  .review-list .text-link {
+    min-height: var(--control);
+    padding-block: 9px;
+  }
 }
 .connection {
   padding-block: 32px;
@@ -1860,11 +1901,6 @@ a.graph-node:focus-visible rect {
 }
 .footer nav {
   flex-wrap: wrap;
-}
-@media (max-width: 740px) {
-  .investigation-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 465px) {
@@ -1896,22 +1932,8 @@ a.graph-node:focus-visible rect {
   padding-block: var(--section-space);
   border-top: 1px solid var(--hairline);
 }
-.project-studies > div {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  margin-top: 32px;
-}
-.project-studies article {
-  border-top: 1px solid var(--hairline);
-  padding-top: 20px;
-}
-.project-investigation {
-  margin: 10px 0 0;
-}
-.project-investigation a {
-  gap: 0.375rem;
-  scroll-margin-block: 0.5rem;
+.project-studies > p {
+  margin: 12px 0 0;
 }
 
 /* One pair of recorded states on Home and the delivery case. */
